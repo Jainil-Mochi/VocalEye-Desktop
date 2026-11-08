@@ -111,4 +111,42 @@ public class ChatServiceApprovalTests
         var ex = (await FluentActions.Awaiting(() => missing.GetPendingApprovalsAsync(Id, default)).Should().ThrowAsync<ChatApiException>()).Which;
         ex.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Fact]
+    public async Task GetModels_deserializes_the_picker_fields()
+    {
+        var (svc, h) = Create(_ => Http.Json("""[{"provider":"groq","model":"llama-3.3-70b-versatile","displayName":"Llama 3.3 70B","supportsTools":true,"supportsStreaming":true,"supportsVision":false,"isDefault":true}]"""));
+        var models = await svc.GetModelsAsync(default);
+
+        var m = models.Should().ContainSingle().Which;
+        m.Provider.Should().Be("groq");
+        m.DisplayName.Should().Be("Llama 3.3 70B");
+        m.SupportsTools.Should().BeTrue();
+        m.IsDefault.Should().BeTrue();
+        h.Calls[0].Request.RequestUri!.AbsolutePath.Should().Be("/api/models");
+    }
+
+    [Fact]
+    public async Task Request_with_model_override_serializes_provider_and_model()
+    {
+        var (svc, h) = Create(_ => Http.Sse($"event: completed\ndata: {{\"conversationId\":\"{Id}\",\"reply\":\"ok\"}}\n\n"));
+        await svc.StreamMessageAsync(new ChatRequestDto
+        {
+            ConversationId = Id, Message = "hi", Model = new ModelSelectionDto { Provider = "groq", Model = "llama" }
+        }, _ => { }, default);
+
+        h.Calls[0].Body.Should().Contain("\"model\":{\"provider\":\"groq\",\"model\":\"llama\"}");
+    }
+
+    [Fact]
+    public async Task BackendInfo_endpoint_is_read_from_api_info()
+    {
+        var (svc, h) = Create(_ => Http.Json("""{"outputFolder":"C:\\Docs","emailConfigured":false,"providers":["groq"]}"""));
+        var info = await svc.GetBackendInfoAsync(default);
+
+        info.OutputFolder.Should().Be(@"C:\Docs");
+        info.EmailConfigured.Should().BeFalse();
+        info.Providers.Should().Equal("groq");
+        h.Calls[0].Request.RequestUri!.AbsolutePath.Should().Be("/api/info");
+    }
 }

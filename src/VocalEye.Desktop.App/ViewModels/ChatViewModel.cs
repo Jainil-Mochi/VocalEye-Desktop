@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Net;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,6 +18,10 @@ public partial class ChatViewModel : ObservableObject
     private readonly IDialogService _dialogs;
     private readonly IToolCatalogService? _tools;
     private readonly IShellLauncher? _launcher;
+    private readonly IModelCatalogService? _models;
+    private readonly ISettingsStore? _settingsStore;
+    private readonly Dictionary<string, string> _conversationModels = new(StringComparer.OrdinalIgnoreCase);
+    private bool _restoringModel;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private readonly Dictionary<string, ToolRisk> _toolRisks = new(StringComparer.OrdinalIgnoreCase);
 
@@ -28,8 +33,11 @@ public partial class ChatViewModel : ObservableObject
     private IReadOnlyList<ApprovalCardViewModel>? _lastApprovalCards;
 
     public ChatViewModel(IChatService chat, IDialogService dialogs,
-        IToolCatalogService? tools = null, IShellLauncher? launcher = null)
+        IToolCatalogService? tools = null, IShellLauncher? launcher = null,
+        IModelCatalogService? models = null, ISettingsStore? settingsStore = null)
     {
+        _models = models;
+        _settingsStore = settingsStore;
         _chat = chat;
         _dialogs = dialogs;
         _tools = tools;
@@ -42,6 +50,9 @@ public partial class ChatViewModel : ObservableObject
     public ObservableCollection<ConversationSummaryViewModel> Conversations { get; } = [];
     public ObservableCollection<ChatMessageViewModel> Messages { get; } = [];
 
+    /// <summary>Models the user can pick (GET /api/models). Empty means first-run setup is needed.</summary>
+    public ObservableCollection<ModelOptionViewModel> AvailableModels { get; } = [];
+
     /// <summary>Every tool call currently waiting for the user's decision (cards live inside their messages).</summary>
     public ObservableCollection<ApprovalCardViewModel> PendingApprovals { get; } = [];
 
@@ -50,6 +61,17 @@ public partial class ChatViewModel : ObservableObject
     private string _draftMessage = string.Empty;
 
     [ObservableProperty] private ConversationSummaryViewModel? _selectedConversation;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedModelWarning))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedModelWarning))]
+    private ModelOptionViewModel? _selectedModel;
+
+    /// <summary>True when no model is available yet (no provider key): the UI offers Settings instead of chatting.</summary>
+    [ObservableProperty] private bool _needsSetup;
+
+    /// <summary>True after a model failure (busy, refused, timed out) so the banner can offer "Switch model".</summary>
+    [ObservableProperty] private bool _showSwitchModel;
 
     /// <summary>True while the conversation list or a conversation's history is loading.</summary>
     [ObservableProperty]
@@ -63,6 +85,7 @@ public partial class ChatViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ApproveCommand))]
     [NotifyCanExecuteChangedFor(nameof(DenyCommand))]
     [NotifyCanExecuteChangedFor(nameof(DenyAllCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenSettingsCommand))]
     private bool _isStreaming;
 
     [ObservableProperty] private string? _errorMessage;
@@ -75,6 +98,8 @@ public partial class ChatViewModel : ObservableObject
     [ObservableProperty] private string _connectionStatus = "Checking backend…";
     [ObservableProperty] private bool _isConnected;
 
+    public string SelectedModelWarning => SelectedModel?.Warning ?? string.Empty;
+    public bool HasSelectedModelWarning => SelectedModelWarning.Length > 0;
     public bool HasConversations => Conversations.Count > 0;
     public bool ShowWelcome => Messages.Count == 0 && !IsBusy;
     public bool HasPendingApprovals => PendingApprovals.Count > 0;
@@ -94,6 +119,10 @@ public partial class ChatViewModel : ObservableObject
 
     /// <summary>Raised when the view should focus the composer.</summary>
     public event EventHandler? FocusComposerRequested;
+    /// <summary>Raised when the view should open the model drop-down (after a model failure).</summary>
+    public event EventHandler? FocusModelPickerRequested;
+    /// <summary>Raised when the user asked for the Settings screen.</summary>
+    public event EventHandler? OpenSettingsRequested;
     /// <summary>Raised when new content was added and the view may scroll to the end.</summary>
     public event EventHandler? ScrollToEndRequested;
 
@@ -101,8 +130,117 @@ public partial class ChatViewModel : ObservableObject
 
     public async Task InitializeAsync()
     {
+        await LoadRememberedModelsAsync();
         await LoadConversationsAsync(silent: false);
         await LoadToolCatalogAsync();
+        await ReloadModelsAsync();
+    }
+
+    // ───────────────────────── Model picker ─────────────────────────
+
+    /// <summary>Reloads GET /api/models (after startup or after Settings restarted the backend).</summary>
+    public async Task ReloadModelsAsync()
+    {
+        if (_models is null) return;
+        try
+        {
+            var list = await _models.GetModelsAsync(CancellationToken.None);
+            var previous = SelectedModel?.Key;
+
+            _restoringModel = true;
+            try
+            {
+                AvailableModels.Clear();
+                foreach (var dto in list) AvailableModels.Add(new ModelOptionViewModel(dto));
+            }
+            finally { _restoringModel = false; }
+
+            NeedsSetup = AvailableModels.Count == 0;
+            if (AvailableModels.Count == 0) { SetSelectedModelQuietly(null); return; }
+
+            var keep = previous is null ? null : AvailableModels.FirstOrDefault(m => m.Key == previous);
+            if (keep is not null) SetSelectedModelQuietly(keep);
+            else RestoreModelFor(SelectedConversation);
+        }
+        catch (ChatApiException)
+        {
+            // Keep whatever list we had; real problems show up as chat errors.
+        }
+    }
+
+    private async Task LoadRememberedModelsAsync()
+    {
+        if (_settingsStore is null) return;
+        try
+        {
+            var saved = await _settingsStore.LoadAsync();
+            _conversationModels.Clear();
+            foreach (var pair in saved.ConversationModels) _conversationModels[pair.Key] = pair.Value;
+        }
+        catch (Exception) { /* remembered models are a convenience */ }
+    }
+
+    private void RestoreModelFor(ConversationSummaryViewModel? conversation)
+    {
+        if (AvailableModels.Count == 0) return;
+
+        ModelOptionViewModel? pick = null;
+        if (conversation is { IsDraft: false })
+        {
+            if (_conversationModels.TryGetValue(conversation.Id.ToString(), out var key)) pick = FindModel(key);
+            if (pick is null && !string.IsNullOrWhiteSpace(conversation.Model)) pick = FindModel(conversation.Model!);
+        }
+        // New chats keep the model the user is already using; otherwise fall back to the backend's default.
+        pick ??= conversation is null or { IsDraft: true } ? SelectedModel : null;
+        pick ??= AvailableModels.FirstOrDefault(m => m.IsDefault) ?? AvailableModels[0];
+        SetSelectedModelQuietly(pick);
+    }
+
+    private ModelOptionViewModel? FindModel(string keyOrModel) =>
+        AvailableModels.FirstOrDefault(m => m.Key.Equals(keyOrModel, StringComparison.OrdinalIgnoreCase))
+        ?? AvailableModels.FirstOrDefault(m => m.Model.Equals(keyOrModel, StringComparison.OrdinalIgnoreCase));
+
+    private void SetSelectedModelQuietly(ModelOptionViewModel? model)
+    {
+        _restoringModel = true;
+        try { SelectedModel = model; }
+        finally { _restoringModel = false; }
+    }
+
+    partial void OnSelectedModelChanged(ModelOptionViewModel? value)
+    {
+        if (_restoringModel || value is null || SelectedConversation is not { } conversation) return;
+        _ = PersistModelChoiceAsync(conversation.Id, value.Key);
+    }
+
+    private async Task PersistModelChoiceAsync(Guid conversationId, string key)
+    {
+        _conversationModels[conversationId.ToString()] = key;
+        if (_settingsStore is null) return;
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            settings.ConversationModels[conversationId.ToString()] = key;
+            while (settings.ConversationModels.Count > 200)
+                settings.ConversationModels.Remove(settings.ConversationModels.Keys.First());
+            await _settingsStore.SaveAsync(settings);
+        }
+        catch (Exception) { /* remembering the choice is a convenience */ }
+    }
+
+    private ModelSelectionDto? CurrentModelSelection() =>
+        SelectedModel is { } m ? new ModelSelectionDto { Provider = m.Provider, Model = m.Model } : null;
+
+    private bool CanOpenSettings() => !IsStreaming;
+
+    [RelayCommand(CanExecute = nameof(CanOpenSettings))]
+    private void OpenSettings() => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);
+
+    [RelayCommand]
+    private void SwitchModel()
+    {
+        ShowSwitchModel = false;
+        FocusModelPickerRequested?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
@@ -175,6 +313,7 @@ public partial class ChatViewModel : ObservableObject
         ClearThread();
         ErrorMessage = null;
         CanRetry = false;
+        ShowSwitchModel = false;
         DraftMessage = string.Empty;
         CreateAndSelectDraft();
         FocusComposerRequested?.Invoke(this, EventArgs.Empty);
@@ -212,6 +351,8 @@ public partial class ChatViewModel : ObservableObject
         ClearThread();
         ErrorMessage = null;
         CanRetry = false;
+        ShowSwitchModel = false;
+        RestoreModelFor(conversation);
 
         if (conversation is null || conversation.IsDraft)
         {
@@ -295,7 +436,7 @@ public partial class ChatViewModel : ObservableObject
 
         DraftMessage = string.Empty;
         Messages.Add(new ChatMessageViewModel("user", text));
-        await RunTurnAsync(new ChatRequestDto { ConversationId = conversation.Id, Message = text });
+        await RunTurnAsync(new ChatRequestDto { ConversationId = conversation.Id, Message = text, Model = CurrentModelSelection() });
     }
 
     private bool CanRetryTurn() => CanRetry && !IsStreaming && _lastRequest is not null;
@@ -313,6 +454,7 @@ public partial class ChatViewModel : ObservableObject
     {
         ErrorMessage = null;
         CanRetry = false;
+        ShowSwitchModel = false;
         _lastRequest = request;
         _lastApprovalCards = approvalCards;
 
@@ -340,6 +482,16 @@ public partial class ChatViewModel : ObservableObject
         {
             ErrorMessage = ChatErrorFormatter.Format(ex);
             CanRetry = true;
+            ShowSwitchModel = ex.StatusCode is HttpStatusCode.BadGateway or HttpStatusCode.GatewayTimeout
+                              || ex.Kind == ChatApiErrorKind.Stream;
+
+            if (ex.StatusCode == HttpStatusCode.BadRequest
+                && ex.Detail?.Contains("no AI model", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                NeedsSetup = true;
+                ErrorMessage = "No AI model is set up yet. Open Settings and add a provider key.";
+                CanRetry = false;
+            }
         }
         catch (Exception ex)
         {
@@ -440,6 +592,7 @@ public partial class ChatViewModel : ObservableObject
     {
         ErrorMessage = null;
         CanRetry = false;
+        ShowSwitchModel = false;
     }
 
     // ───────────────────────── Approvals ─────────────────────────
@@ -480,6 +633,7 @@ public partial class ChatViewModel : ObservableObject
         var request = new ChatRequestDto
         {
             ConversationId = cards[0].ConversationId,
+            Model = CurrentModelSelection(), // a different model can ride along with the decisions
             // Only approvalId + approved are sent; the arguments the user saw are never re-sent or edited.
             Approvals = cards.Select(c => new ApprovalDecisionDto
             {

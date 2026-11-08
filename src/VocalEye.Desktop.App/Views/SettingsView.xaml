@@ -1,0 +1,406 @@
+<UserControl x:Class="VocalEye.Desktop.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:beh="clr-namespace:VocalEye.Desktop.App.Behaviors"
+             xmlns:cv="clr-namespace:VocalEye.Desktop.App.Converters"
+             xmlns:vm="clr-namespace:VocalEye.Desktop.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignHeight="720" d:DesignWidth="1100"
+             d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/VocalEye.Desktop.App;component/Themes/SettingsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <cv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
+            <cv:NullOrEmptyToCollapsedConverter x:Key="NullToCollapsed"/>
+
+            <Style x:Key="PanelModels" TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedSection}" Value="Models">
+                        <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="PanelEmail" TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedSection}" Value="Email">
+                        <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="PanelTools" TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedSection}" Value="Tools">
+                        <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="PanelFolders" TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedSection}" Value="Folders">
+                        <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ShowWhenEmpty" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding AvailableModels.Count}" Value="0">
+                        <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <DataTemplate x:Key="ModelItemTemplate" DataType="{x:Type vm:ModelOptionViewModel}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="  ⚠" Foreground="#F59E0B" ToolTip="{Binding Warning}"
+                               Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource WorkspaceBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <Grid Background="{StaticResource SidebarBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="Settings" Margin="24,24,20,16" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+            <ListBox Grid.Row="1" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
+                     Background="Transparent" BorderThickness="0" Margin="10,0" AutomationProperties.Name="Settings sections">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" CornerRadius="8" Padding="14,10" Margin="0,2" Background="Transparent"
+                                            BorderThickness="1" BorderBrush="Transparent">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource TextPrimaryBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+            <Button Grid.Row="2" Content="←  Back to chat" Margin="16,12,16,20" Padding="12,9"
+                    Style="{StaticResource GhostButton}" Command="{Binding CloseCommand}"
+                    AutomationProperties.Name="Back to chat"/>
+        </Grid>
+
+        <!-- Content -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ProgressBar IsIndeterminate="True" Height="3" VerticalAlignment="Top" BorderThickness="0" Background="Transparent"
+                         Foreground="{StaticResource AccentBrush}"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8">
+                <Grid MaxWidth="760" Margin="36,28,36,28" HorizontalAlignment="Left">
+
+                    <!-- ───── Models ───── -->
+                    <StackPanel Style="{StaticResource PanelModels}">
+                        <TextBlock Text="Models" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource MutedText}"
+                                   Text="Add a key for at least one provider to start chatting. Keys are stored encrypted for your Windows account and are never shown again."/>
+
+                        <ItemsControl ItemsSource="{Binding Providers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ProviderSettingsViewModel}">
+                                    <Border Style="{StaticResource Card}">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Ellipse DockPanel.Dock="Left" Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="#6B7280"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsAvailable}" Value="True">
+                                                                    <Setter Property="Fill" Value="#22C55E"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <TextBlock Text="{Binding KeyStatus}" DockPanel.Dock="Right" Style="{StaticResource MutedText}" FontSize="12"/>
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="15"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Hint}" Style="{StaticResource MutedText}" Margin="17,2,0,0" FontSize="12"/>
+
+                                            <!-- API key (hosted providers) -->
+                                            <StackPanel Visibility="{Binding RequiresApiKey, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="API key" Style="{StaticResource FieldLabel}"/>
+                                                <PasswordBox Style="{StaticResource DarkPasswordBox}"
+                                                             beh:PasswordBoxAssist.BoundPassword="{Binding NewKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                             AutomationProperties.Name="API key"
+                                                             AutomationProperties.HelpText="Paste a new key to replace the saved one."/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                    <Button Content="Remove saved key" Style="{StaticResource GhostButton}" Padding="10,5"
+                                                            Command="{Binding DataContext.ClearKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Visibility="{Binding HasSavedKey, Converter={StaticResource BoolToVis}}"/>
+                                                    <Button Content="Keep the saved key" Style="{StaticResource GhostButton}" Padding="10,5"
+                                                            Command="{Binding DataContext.UndoClearKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Visibility="{Binding ClearKey, Converter={StaticResource BoolToVis}}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Ollama address -->
+                                            <StackPanel Visibility="{Binding IsOllama, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="Address (leave empty for the default)" Style="{StaticResource FieldLabel}"/>
+                                                <TextBox Style="{StaticResource DarkTextBox}"
+                                                         Text="{Binding DataContext.OllamaEndpoint, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="Ollama address"/>
+                                            </StackPanel>
+
+                                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                                <Button Content="Test" Style="{StaticResource AccentButton}" Padding="16,6"
+                                                        Command="{Binding DataContext.TestProviderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" AutomationProperties.Name="Test this provider"/>
+                                                <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}" Margin="12,0,0,0"
+                                                           VerticalAlignment="Center" MaxWidth="480"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Default model" Style="{StaticResource FieldLabel}" Margin="0,22,0,4"/>
+                        <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding AvailableModels}"
+                                  SelectedItem="{Binding SelectedDefaultModel, Mode=TwoWay}" ItemTemplate="{StaticResource ModelItemTemplate}"
+                                  HorizontalAlignment="Left" MinWidth="360" AutomationProperties.Name="Default model"/>
+                        <TextBlock Style="{StaticResource ShowWhenEmpty}" Margin="0,6,0,0"
+                                   Text="No models yet. Add a key above and press Save and apply."/>
+                        <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,6,0,0"
+                                   Text="Used when a chat doesn't pick its own model. You can switch models for any message from the box above the message field."/>
+                    </StackPanel>
+
+                    <!-- ───── Email ───── -->
+                    <StackPanel Style="{StaticResource PanelEmail}">
+                        <TextBlock Text="Email" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource MutedText}"
+                                   Text="Lets the assistant send email after you approve each message. Gmail needs an app password, not your normal password."/>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="SMTP server" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                                <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding EmailHost, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="SMTP server"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Width="120" Margin="0,0,16,0">
+                                        <TextBlock Text="Port" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding EmailPort, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Port"/>
+                                    </StackPanel>
+                                    <CheckBox Content="Use STARTTLS (recommended)" IsChecked="{Binding EmailUseStartTls}"
+                                              Style="{StaticResource DarkCheckBox}" VerticalAlignment="Bottom" Margin="0,0,0,10"/>
+                                </StackPanel>
+                                <TextBlock Text="User name" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding EmailUsername, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="User name"/>
+                                <TextBlock Text="Password" Style="{StaticResource FieldLabel}"/>
+                                <PasswordBox Style="{StaticResource DarkPasswordBox}"
+                                             beh:PasswordBoxAssist.BoundPassword="{Binding NewEmailPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Email password"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding EmailPasswordStatus}" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center"/>
+                                    <Button Content="Remove saved password" Style="{StaticResource GhostButton}" Padding="10,4" Margin="12,0,0,0"
+                                            Command="{Binding RemoveEmailPasswordCommand}"
+                                            Visibility="{Binding HasSavedEmailPassword, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <TextBlock Text="From address" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding EmailFromAddress, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="From address"/>
+                                <TextBlock Text="From name" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding EmailFromName, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="From name"/>
+                                <TextBlock Text="Only allow sending to these domains (optional, separated by commas)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding EmailAllowedDomains, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Allowed recipient domains"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                    <Button Content="Send test email to myself" Style="{StaticResource AccentButton}" Padding="16,6"
+                                            Command="{Binding TestEmailCommand}" AutomationProperties.Name="Send a test email"/>
+                                    <TextBlock Text="{Binding EmailStatus}" Style="{StaticResource MutedText}" Margin="12,0,0,0"
+                                               VerticalAlignment="Center" MaxWidth="440"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ───── Tools ───── -->
+                    <StackPanel Style="{StaticResource PanelTools}">
+                        <TextBlock Text="Tools" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource MutedText}"
+                                   Text="What the assistant can do. Anything that changes something on your PC or sends something out asks for your approval first."/>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Style="{StaticResource DarkCheckBox}" IsChecked="{Binding DesktopCommandsEnabled}"
+                                          Content="Let the assistant open web pages and apps (always after you approve)"/>
+                                <ItemsControl ItemsSource="{Binding Tools}" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:ToolInfoViewModel}">
+                                            <Grid Margin="0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}" FontSize="12"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                    <Border CornerRadius="8" Padding="8,2" HorizontalAlignment="Right">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#33F59E0B"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding RiskKey}" Value="Destructive">
+                                                                        <Setter Property="Background" Value="#55F43F5E"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding RiskKey}" Value="ReadOnly">
+                                                                        <Setter Property="Background" Value="#333B82F6"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding RiskLabel}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding ApprovalNote}" Style="{StaticResource MutedText}" FontSize="11" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Apps the assistant may open" Style="{StaticResource FieldLabel}" Margin="0,22,0,4"/>
+                        <Border Style="{StaticResource Card}" Margin="0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource MutedText}">
+                                    <Run Text="Built in: "/><Run Text="{Binding BuiltInAppsText, Mode=OneWay}"/>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding CustomApps}" Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:AllowedAppViewModel}">
+                                            <DockPanel Margin="0,3">
+                                                <Button DockPanel.Dock="Right" Content="Remove" Style="{StaticResource GhostButton}" Padding="10,4"
+                                                        Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" AutomationProperties.Name="Remove this app"/>
+                                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}">
+                                                    <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  →  "/><Run Text="{Binding Executable, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding NewAppName, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="New app name" Margin="0,0,8,0"/>
+                                    <TextBox Grid.Column="1" Style="{StaticResource DarkTextBox}" Text="{Binding NewAppExecutable, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="New app program" Margin="0,0,8,0"/>
+                                    <Button Grid.Column="2" Content="Add" Style="{StaticResource AccentButton}" Padding="16,6" Command="{Binding AddAppCommand}"
+                                            AutomationProperties.Name="Add app"/>
+                                </Grid>
+                                <TextBlock Text="Name (what you'd say) and program (for example firefox.exe)." Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding AppsMessage}" Style="{StaticResource MutedText}" Margin="0,6,0,0"
+                                           Visibility="{Binding AppsMessage, Converter={StaticResource NullToCollapsed}}"/>
+                                <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,8,0,0"
+                                           Text="Built-in apps can't be removed here; turn the option above off to block opening apps and pages altogether."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ───── Folders ───── -->
+                    <StackPanel Style="{StaticResource PanelFolders}">
+                        <TextBlock Text="Folders" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource MutedText}"
+                                   Text="Where files and code projects the assistant creates are saved. Leave empty to use Documents\VocalEye."/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Output folder" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                                <TextBox Style="{StaticResource DarkTextBox}" Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Output folder"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="Browse…" Style="{StaticResource AccentButton}" Padding="16,6" Command="{Binding BrowseFolderCommand}"
+                                            AutomationProperties.Name="Browse for a folder"/>
+                                    <Button Content="Use default" Style="{StaticResource GhostButton}" Padding="14,6" Margin="8,0,0,0"
+                                            Command="{Binding UseDefaultFolderCommand}"/>
+                                    <Button Content="Test" Style="{StaticResource GhostButton}" Padding="14,6" Margin="8,0,0,0"
+                                            Command="{Binding TestFolderCommand}" AutomationProperties.Name="Test this folder"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding FolderStatus}" Style="{StaticResource MutedText}" Margin="0,10,0,0"
+                                           Visibility="{Binding FolderStatus, Converter={StaticResource NullToCollapsed}}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Border Grid.Row="1" Padding="36,14" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,1,0,0"
+                    Background="{StaticResource SidebarBrush}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Save and apply" Style="{StaticResource AccentButton}" Padding="22,9"
+                            Command="{Binding SaveCommand}" AutomationProperties.Name="Save settings and restart the backend"/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding ValidationMessage}" Foreground="#FDA4AF" TextWrapping="Wrap"
+                                   Visibility="{Binding HasValidationMessage, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding BackendWarning}" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Visibility="{Binding HasBackendWarning, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding BackendInfoText}" Style="{StaticResource MutedText}" FontSize="11" Margin="0,0,0,6"
+                                   Visibility="{Binding BackendInfoText, Converter={StaticResource NullToCollapsed}}"/>
+                        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource MutedText}"
+                                   Visibility="{Binding StatusMessage, Converter={StaticResource NullToCollapsed}}"/>
+                        <TextBlock Text="Saving restarts the backend (a few seconds) so new keys and settings take effect."
+                                   Style="{StaticResource MutedText}" FontSize="11"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

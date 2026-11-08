@@ -21,18 +21,24 @@ public partial class ChatView : UserControl
         if (_vm is not null)
         {
             _vm.FocusComposerRequested -= OnFocusComposer;
+            _vm.FocusModelPickerRequested -= OnFocusModelPicker;
             _vm.ScrollToEndRequested -= OnScrollToEnd;
         }
         _vm = e.NewValue as ChatViewModel;
         if (_vm is not null)
         {
             _vm.FocusComposerRequested += OnFocusComposer;
+            _vm.FocusModelPickerRequested += OnFocusModelPicker;
             _vm.ScrollToEndRequested += OnScrollToEnd;
         }
     }
 
     private void OnFocusComposer(object? sender, EventArgs e) =>
         Dispatcher.BeginInvoke(() => { Composer.Focus(); Keyboard.Focus(Composer); }, System.Windows.Threading.DispatcherPriority.Input);
+
+    private void OnFocusModelPicker(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() => { ModelPicker.Focus(); ModelPicker.IsDropDownOpen = true; },
+            System.Windows.Threading.DispatcherPriority.Input);
 
     private void OnScrollToEnd(object? sender, EventArgs e)
     {

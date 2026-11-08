@@ -19,3 +19,10 @@ public sealed class NullOrEmptyToCollapsedConverter : IValueConverter
         value is null || value is string { Length: 0 } ? Visibility.Collapsed : Visibility.Visible;
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
+
+/// <summary>true → false, false → true (for IsEnabled bindings).</summary>
+public sealed class InverseBooleanConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+}

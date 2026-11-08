@@ -3,14 +3,15 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using VocalEye.Desktop.Core.Backend;
 using VocalEye.Desktop.Core.DTOs;
 using VocalEye.Desktop.Core.Exceptions;
 using VocalEye.Desktop.Core.Interfaces;
 
 namespace VocalEye.Desktop.ApiClient;
 
-/// <summary>HTTP/SSE implementation of <see cref="IChatService"/> and <see cref="IToolCatalogService"/>.</summary>
-public sealed class ChatService : IChatService, IToolCatalogService
+/// <summary>HTTP/SSE implementation of <see cref="IChatService"/> <see cref="IToolCatalogService"/> and <see cref="IModelCatalogService"/>.</summary>
+public sealed class ChatService : IChatService, IToolCatalogService, IModelCatalogService, IBackendInfoService
 {
     internal static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -58,6 +59,33 @@ public sealed class ChatService : IChatService, IToolCatalogService
     {
         using var request = new HttpRequestMessage(HttpMethod.Delete, $"api/conversations/{conversationId}");
         using var response = await SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+    }
+
+    // ---------- Backend info ----------
+
+    public async Task<BackendInfoSnapshot> GetBackendInfoAsync(CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "api/info");
+        using var response = await SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            using var doc = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false), cancellationToken: cancellationToken).ConfigureAwait(false);
+            return BackendInfoSnapshot.FromJson(doc.RootElement);
+        }
+        catch (JsonException ex)
+        {
+            throw new ChatApiException(ChatApiErrorKind.Protocol, "Invalid response from the backend", ex.Message, inner: ex);
+        }
+    }
+
+    // ---------- Model catalog ----------
+
+    public async Task<IReadOnlyList<ModelInfoDto>> GetModelsAsync(CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "api/models");
+        using var response = await SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
+        return await ReadListAsync<ModelInfoDto>(response, "models", cancellationToken).ConfigureAwait(false);
     }
 
     // ---------- Tool catalog ----------

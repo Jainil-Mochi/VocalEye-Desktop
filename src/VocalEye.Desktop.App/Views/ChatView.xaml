@@ -11,11 +11,12 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/VocalEye.Desktop.App;component/Themes/ChatTheme.xaml"/>
+                <ResourceDictionary Source="/VocalEye.Desktop.App;component/Themes/SettingsTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
             <cv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
             <cv:NullOrEmptyToCollapsedConverter x:Key="NullToCollapsed"/>
+            <cv:InverseBooleanConverter x:Key="InvBoolToBool"/>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -174,6 +175,9 @@
                     </Ellipse>
                     <TextBlock Text="{Binding ConnectionStatus}" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
+                <Button Content="⚙  Settings" Style="{StaticResource GhostButton}" Margin="0,12,0,0" Padding="10,8"
+                        HorizontalContentAlignment="Left" Command="{Binding OpenSettingsCommand}"
+                        AutomationProperties.Name="Open settings"/>
             </StackPanel>
         </Grid>
 
@@ -206,6 +210,9 @@
                 <DockPanel LastChildFill="True">
                     <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="✕"
                             Command="{Binding DismissErrorCommand}" AutomationProperties.Name="Dismiss error"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Switch model" Margin="8,0,0,0" Padding="10,4"
+                            Command="{Binding SwitchModelCommand}" Visibility="{Binding ShowSwitchModel, Converter={StaticResource BoolToVis}}"
+                            AutomationProperties.Name="Switch to a different model"/>
                     <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Retry" Margin="8,0" Padding="12,4"
                             Command="{Binding RetryCommand}" Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}"
                             AutomationProperties.Name="Retry"/>
@@ -431,6 +438,18 @@
                     </ItemsControl>
                 </ScrollViewer>
 
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,230,0,0" Padding="22,16" CornerRadius="14"
+                        Background="{StaticResource SurfaceBrush}" BorderBrush="#7C3AED" BorderThickness="1" MaxWidth="460"
+                        Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Set up a model to start chatting" FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="VocalEye needs an API key from a provider such as Groq or Gemini, or a local Ollama install." TextWrapping="Wrap"
+                                   Margin="0,6,0,12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <Button Content="Open Settings" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" Padding="18,8"
+                                Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="Open settings to add a provider key"/>
+                    </StackPanel>
+                </Border>
+
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                             Visibility="{Binding ShowWelcome, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="Welcome to VocalEye" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center"
@@ -451,6 +470,34 @@
                                Text="{Binding PendingApprovalsText}"/>
                 </DockPanel>
             </Border>
+            <DockPanel Margin="4,8,4,0">
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AvailableModels.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <TextBlock DockPanel.Dock="Left" Text="Model" VerticalAlignment="Center" Margin="0,0,10,0"
+                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                <ComboBox x:Name="ModelPicker" DockPanel.Dock="Left" Style="{StaticResource DarkComboBox}" MinWidth="280" MaxWidth="380"
+                          ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                          AutomationProperties.Name="Model for the next message" IsEnabled="{Binding IsStreaming, Converter={StaticResource InvBoolToBool}}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ModelOptionViewModel}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="  ⚠" Foreground="#F59E0B" ToolTip="{Binding Warning}"
+                                           Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding SelectedModelWarning}" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Foreground="#FBBF24" FontSize="12" Visibility="{Binding HasSelectedModelWarning, Converter={StaticResource BoolToVis}}"/>
+            </DockPanel>
             <Border Margin="0,8,0,22" Padding="14,10" CornerRadius="16"
                     Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
                 <Grid>
