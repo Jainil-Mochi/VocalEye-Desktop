@@ -34,9 +34,10 @@ public partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(ISettingsStore settings, ISecretStore secrets, IBackendRestarter restarter,
         IModelCatalogService modelCatalog, IToolCatalogService toolCatalog, IChatService chat,
         IEmailTester emailTester, IFolderProbe folderProbe, IFolderPicker folderPicker,
-        IBackendInfoService? backendInfo = null)
+        IBackendInfoService? backendInfo = null, PreferencesViewModel? preferences = null)
     {
         _backendInfo = backendInfo;
+        Preferences = preferences;
         _settings = settings;
         _secrets = secrets;
         _restarter = restarter;
@@ -50,7 +51,10 @@ public partial class SettingsViewModel : ObservableObject
         foreach (var definition in ProviderCatalog.All) Providers.Add(new ProviderSettingsViewModel(definition));
     }
 
-    public IReadOnlyList<string> Sections { get; } = ["Models", "Email", "Tools", "Folders"];
+    public IReadOnlyList<string> Sections { get; } = ["Models", "Email", "Tools", "Folders", "General"];
+
+    /// <summary>Settings → General (theme, tray, notifications, shortcut). Null in tests that don't need it.</summary>
+    public PreferencesViewModel? Preferences { get; }
     public ObservableCollection<ProviderSettingsViewModel> Providers { get; } = [];
     public ObservableCollection<ModelOptionViewModel> AvailableModels { get; } = [];
     public ObservableCollection<ToolInfoViewModel> Tools { get; } = [];
@@ -167,6 +171,7 @@ public partial class SettingsViewModel : ObservableObject
             NewEmailPassword = string.Empty;
             ClearEmailPassword = false;
 
+            if (Preferences is not null) await Preferences.LoadAsync();
             await RefreshCatalogsAsync(s.DefaultProvider, s.DefaultModel);
             await CheckBackendMatchesAsync(s);
         }

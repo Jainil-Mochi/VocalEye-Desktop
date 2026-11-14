@@ -8,6 +8,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignHeight="720" d:DesignWidth="1100"
              d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+    <UserControl.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding CloseCommand}"/>
+    </UserControl.InputBindings>
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -41,6 +44,14 @@
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
+            <Style x:Key="PanelGeneral" TargetType="StackPanel">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedSection}" Value="General">
+                        <Setter Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <Style x:Key="PanelFolders" TargetType="StackPanel">
                 <Setter Property="Visibility" Value="Collapsed"/>
                 <Style.Triggers>
@@ -61,7 +72,7 @@
 
             <DataTemplate x:Key="ModelItemTemplate" DataType="{x:Type vm:ModelOptionViewModel}">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     <TextBlock Text="  ⚠" Foreground="#F59E0B" ToolTip="{Binding Warning}"
                                Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
                 </StackPanel>
@@ -69,25 +80,25 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="{StaticResource WorkspaceBrush}">
+    <Grid Background="{DynamicResource WorkspaceBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Navigation -->
-        <Grid Background="{StaticResource SidebarBrush}">
+        <Grid Background="{DynamicResource SidebarBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="Settings" Margin="24,24,20,16" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+            <TextBlock Text="Settings" Margin="24,24,20,16" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
             <ListBox Grid.Row="1" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
                      Background="Transparent" BorderThickness="0" Margin="10,0" AutomationProperties.Name="Settings sections">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
-                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
@@ -97,14 +108,14 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
                                         </Trigger>
                                         <Trigger Property="IsKeyboardFocused" Value="True">
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource TextPrimaryBrush}"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -115,7 +126,7 @@
             </ListBox>
             <Button Grid.Row="2" Content="←  Back to chat" Margin="16,12,16,20" Padding="12,9"
                     Style="{StaticResource GhostButton}" Command="{Binding CloseCommand}"
-                    AutomationProperties.Name="Back to chat"/>
+                    AutomationProperties.Name="Back to chat" AutomationProperties.AcceleratorKey="Escape" ToolTip="Back to chat (Esc)"/>
         </Grid>
 
         <!-- Content -->
@@ -158,7 +169,7 @@
                                                 </Ellipse>
                                                 <TextBlock Text="{Binding KeyStatus}" DockPanel.Dock="Right" Style="{StaticResource MutedText}" FontSize="12"/>
                                                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="15"
-                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
                                             </DockPanel>
                                             <TextBlock Text="{Binding Hint}" Style="{StaticResource MutedText}" Margin="17,2,0,0" FontSize="12"/>
 
@@ -284,7 +295,7 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel>
-                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                     <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}" FontSize="12"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" HorizontalAlignment="Right">
@@ -302,7 +313,7 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Border.Style>
-                                                        <TextBlock Text="{Binding RiskLabel}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                        <TextBlock Text="{Binding RiskLabel}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                     </Border>
                                                     <TextBlock Text="{Binding ApprovalNote}" Style="{StaticResource MutedText}" FontSize="11" HorizontalAlignment="Right" Margin="0,2,0,0"/>
                                                 </StackPanel>
@@ -326,7 +337,7 @@
                                                 <Button DockPanel.Dock="Right" Content="Remove" Style="{StaticResource GhostButton}" Padding="10,4"
                                                         Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}" AutomationProperties.Name="Remove this app"/>
-                                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}">
                                                     <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  →  "/><Run Text="{Binding Executable, Mode=OneWay}"/>
                                                 </TextBlock>
                                             </DockPanel>
@@ -378,23 +389,82 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
+
+                    <!-- ───── General ───── -->
+                    <StackPanel Style="{StaticResource PanelGeneral}">
+                        <TextBlock Text="General" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource MutedText}"
+                                   Text="How VocalEye looks and behaves on your PC. These choices apply immediately; there is nothing to save."/>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Theme" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                                <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding Preferences.ThemeOptions}"
+                                          SelectedItem="{Binding Preferences.SelectedTheme, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="240"
+                                          AutomationProperties.Name="Theme">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:ThemeOption}">
+                                            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Style="{StaticResource DarkCheckBox}" IsChecked="{Binding Preferences.CloseToTray}"
+                                          Content="Keep VocalEye running in the tray when I close the window"/>
+                                <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="22,0,0,8"
+                                           Text="The window hides instead of closing, so your shortcut and approval notifications keep working. Use the tray icon's Quit to exit completely."/>
+                                <CheckBox Style="{StaticResource DarkCheckBox}" IsChecked="{Binding Preferences.NotificationsEnabled}"
+                                          Content="Show a Windows notification when VocalEye needs my approval and isn't in front"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Style="{StaticResource DarkCheckBox}" IsChecked="{Binding Preferences.HotkeyEnabled}"
+                                          Content="Bring VocalEye to the front with a global shortcut"/>
+                                <StackPanel Orientation="Horizontal" Margin="22,8,0,0">
+                                    <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding Preferences.ModifierChoices}"
+                                              SelectedItem="{Binding Preferences.HotkeyModifiers, Mode=TwoWay}" MinWidth="150"
+                                              AutomationProperties.Name="Shortcut modifier keys"/>
+                                    <TextBlock Text="+" Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding Preferences.KeyChoices}"
+                                              SelectedItem="{Binding Preferences.HotkeyKey, Mode=TwoWay}" MinWidth="110"
+                                              AutomationProperties.Name="Shortcut key"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Preferences.HotkeyStatus}" Style="{StaticResource MutedText}" FontSize="12" Margin="22,8,0,0"
+                                           AutomationProperties.LiveSetting="Polite"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Keyboard shortcuts" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0" LineHeight="22"
+                                           Text="Ctrl+N  New chat&#10;Ctrl+L  Go to the message box&#10;Ctrl+M  Choose the model&#10;Ctrl+,  Open settings&#10;Esc  Stop the reply, or leave settings&#10;F2  Rename the selected chat&#10;Delete  Delete the selected chat&#10;Enter  Send     Shift+Enter  New line"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </Grid>
             </ScrollViewer>
 
             <!-- Footer -->
-            <Border Grid.Row="1" Padding="36,14" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,1,0,0"
-                    Background="{StaticResource SidebarBrush}">
+            <Border Grid.Row="1" Padding="36,14" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,1,0,0"
+                    Background="{DynamicResource SidebarBrush}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Save and apply" Style="{StaticResource AccentButton}" Padding="22,9"
                             Command="{Binding SaveCommand}" AutomationProperties.Name="Save settings and restart the backend"/>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock Text="{Binding ValidationMessage}" Foreground="#FDA4AF" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding ValidationMessage}" AutomationProperties.LiveSetting="Assertive" Foreground="{DynamicResource DangerTextBrush}" TextWrapping="Wrap"
                                    Visibility="{Binding HasValidationMessage, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock Text="{Binding BackendWarning}" Foreground="#FBBF24" TextWrapping="Wrap" Margin="0,0,0,6"
+                        <TextBlock Text="{Binding BackendWarning}" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap" Margin="0,0,0,6"
                                    Visibility="{Binding HasBackendWarning, Converter={StaticResource BoolToVis}}"/>
                         <TextBlock Text="{Binding BackendInfoText}" Style="{StaticResource MutedText}" FontSize="11" Margin="0,0,0,6"
                                    Visibility="{Binding BackendInfoText, Converter={StaticResource NullToCollapsed}}"/>
-                        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource MutedText}"
+                        <TextBlock Text="{Binding StatusMessage}" AutomationProperties.LiveSetting="Polite" Style="{StaticResource MutedText}"
                                    Visibility="{Binding StatusMessage, Converter={StaticResource NullToCollapsed}}"/>
                         <TextBlock Text="Saving restarts the backend (a few seconds) so new keys and settings take effect."
                                    Style="{StaticResource MutedText}" FontSize="11"/>

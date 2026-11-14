@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using VocalEye.Desktop.App.Services;
 using VocalEye.Desktop.App.ViewModels;
 
 namespace VocalEye.Desktop.App.Views;
@@ -11,6 +12,7 @@ public partial class ChatView : UserControl
 
     public ChatView()
     {
+        ThemeService.EnsurePaletteLoaded();   // views need the palette brushes before they load
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
         Loaded += (_, _) => Composer.Focus();

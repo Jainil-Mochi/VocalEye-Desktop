@@ -1,5 +1,6 @@
 using FluentAssertions;
 using VocalEye.Desktop.Core.Streaming;
+using Xunit;
 
 namespace VocalEye.Desktop.UnitTests;
 

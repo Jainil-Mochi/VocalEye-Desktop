@@ -9,6 +9,8 @@ using VocalEye.Desktop.Core.DTOs;
 using VocalEye.Desktop.Core.Exceptions;
 using VocalEye.Desktop.Core.Interfaces;
 using VocalEye.Desktop.Core.Settings;
+using Xunit;
+
 
 namespace VocalEye.Desktop.UnitTests;
 

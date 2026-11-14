@@ -20,6 +20,8 @@ public partial class ChatViewModel : ObservableObject
     private readonly IShellLauncher? _launcher;
     private readonly IModelCatalogService? _models;
     private readonly ISettingsStore? _settingsStore;
+    private readonly INotificationService? _notifier;
+    private readonly IAppActivity? _activity;
     private readonly Dictionary<string, string> _conversationModels = new(StringComparer.OrdinalIgnoreCase);
     private bool _restoringModel;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
@@ -34,8 +36,11 @@ public partial class ChatViewModel : ObservableObject
 
     public ChatViewModel(IChatService chat, IDialogService dialogs,
         IToolCatalogService? tools = null, IShellLauncher? launcher = null,
-        IModelCatalogService? models = null, ISettingsStore? settingsStore = null)
+        IModelCatalogService? models = null, ISettingsStore? settingsStore = null,
+        INotificationService? notifier = null, IAppActivity? activity = null)
     {
+        _notifier = notifier;
+        _activity = activity;
         _models = models;
         _settingsStore = settingsStore;
         _chat = chat;
@@ -69,6 +74,12 @@ public partial class ChatViewModel : ObservableObject
 
     /// <summary>True when no model is available yet (no provider key): the UI offers Settings instead of chatting.</summary>
     [ObservableProperty] private bool _needsSetup;
+
+    /// <summary>
+    /// A short sentence for screen readers ("VocalEye replied", "Approval needed: Send an email"). It sits in a
+    /// live region, so assistive technology announces it without the user having to hunt for new content.
+    /// </summary>
+    [ObservableProperty] private string _statusAnnouncement = string.Empty;
 
     /// <summary>True after a model failure (busy, refused, timed out) so the banner can offer "Switch model".</summary>
     [ObservableProperty] private bool _showSwitchModel;
@@ -230,6 +241,10 @@ public partial class ChatViewModel : ObservableObject
 
     private ModelSelectionDto? CurrentModelSelection() =>
         SelectedModel is { } m ? new ModelSelectionDto { Provider = m.Provider, Model = m.Model } : null;
+
+    /// <summary>Ctrl+L and the global shortcut: put the cursor in the message box.</summary>
+    [RelayCommand]
+    private void FocusComposer() => FocusComposerRequested?.Invoke(this, EventArgs.Empty);
 
     private bool CanOpenSettings() => !IsStreaming;
 
@@ -550,6 +565,8 @@ public partial class ChatViewModel : ObservableObject
         foreach (var pending in completed.PendingApprovals)
             AddApprovalCard(assistant, pending, conversationId);
 
+        AnnounceTurn(completed, assistant);
+
         // A turn that only asks for approval, or only ran tools, legitimately has no text.
         if (!assistant.HasContent)
         {
@@ -560,6 +577,26 @@ public partial class ChatViewModel : ObservableObject
         }
 
         ScrollToEndRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void AnnounceTurn(ChatCompletedDto completed, ChatMessageViewModel assistant)
+    {
+        StatusAnnouncement = string.Empty; // clear first so the same sentence is announced again next time
+
+        if (completed.PendingApprovals.Count > 0)
+        {
+            var names = string.Join(", ", completed.PendingApprovals.Select(p => ToolDisplay.Name(p.ToolName)).Distinct());
+            var count = completed.PendingApprovals.Count;
+            StatusAnnouncement = count == 1 ? $"Approval needed: {names}" : $"{count} approvals needed: {names}";
+
+            // Only interrupt the user when they can't see the window.
+            if (_notifier is not null && _activity is { IsForeground: false })
+                _notifier.Notify(count == 1 ? "VocalEye needs your approval" : $"VocalEye needs {count} approvals", names);
+        }
+        else if (assistant.HasContent)
+        {
+            StatusAnnouncement = "VocalEye replied.";
+        }
     }
 
     private ToolResultViewModel CreateToolResult(ToolCallDto call) =>

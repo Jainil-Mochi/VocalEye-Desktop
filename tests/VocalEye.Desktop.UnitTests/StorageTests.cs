@@ -2,6 +2,7 @@ using System.Text;
 using FluentAssertions;
 using VocalEye.Desktop.Core.Settings;
 using VocalEye.Desktop.Infrastructure;
+using Xunit;
 
 namespace VocalEye.Desktop.UnitTests;
 

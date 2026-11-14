@@ -6,6 +6,8 @@ using VocalEye.Desktop.App.ViewModels;
 using VocalEye.Desktop.Core.DTOs;
 using VocalEye.Desktop.Core.Exceptions;
 using VocalEye.Desktop.Core.Interfaces;
+using Xunit;
+
 
 namespace VocalEye.Desktop.UnitTests;
 

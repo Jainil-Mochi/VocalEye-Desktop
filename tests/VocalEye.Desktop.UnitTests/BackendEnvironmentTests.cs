@@ -3,6 +3,8 @@ using Moq;
 using VocalEye.Desktop.Core.Backend;
 using VocalEye.Desktop.Core.Interfaces;
 using VocalEye.Desktop.Core.Settings;
+using Xunit;
+
 
 namespace VocalEye.Desktop.UnitTests;
 

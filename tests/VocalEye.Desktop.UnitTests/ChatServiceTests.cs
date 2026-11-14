@@ -3,6 +3,7 @@ using FluentAssertions;
 using VocalEye.Desktop.ApiClient;
 using VocalEye.Desktop.Core.DTOs;
 using VocalEye.Desktop.Core.Exceptions;
+using Xunit;
 
 namespace VocalEye.Desktop.UnitTests;
 

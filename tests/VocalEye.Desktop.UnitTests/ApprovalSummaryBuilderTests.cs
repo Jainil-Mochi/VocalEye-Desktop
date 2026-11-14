@@ -1,5 +1,7 @@
 using FluentAssertions;
 using VocalEye.Desktop.Core.Approvals;
+using Xunit;
+
 
 namespace VocalEye.Desktop.UnitTests;
 

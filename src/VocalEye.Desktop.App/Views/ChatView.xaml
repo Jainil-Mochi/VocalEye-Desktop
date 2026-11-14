@@ -20,14 +20,23 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Grid Background="{StaticResource WorkspaceBrush}">
+    <!-- Keyboard shortcuts (also listed in Settings → General) -->
+    <UserControl.InputBindings>
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewChatCommand}"/>
+        <KeyBinding Key="L" Modifiers="Ctrl" Command="{Binding FocusComposerCommand}"/>
+        <KeyBinding Key="M" Modifiers="Ctrl" Command="{Binding SwitchModelCommand}"/>
+        <KeyBinding Key="OemComma" Modifiers="Ctrl" Command="{Binding OpenSettingsCommand}"/>
+        <KeyBinding Key="Escape" Command="{Binding StopResponseCommand}"/>
+    </UserControl.InputBindings>
+
+    <Grid Background="{DynamicResource WorkspaceBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="280"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- ───────── Sidebar ───────── -->
-        <Grid Grid.Column="0" Background="{StaticResource SidebarBrush}">
+        <Grid Grid.Column="0" Background="{DynamicResource SidebarBrush}" AutomationProperties.Name="Conversations and settings">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -37,24 +46,28 @@
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Text="VocalEye" Margin="20,22,20,14" FontSize="22" FontWeight="Bold"
-                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
 
             <Button Grid.Row="1" Margin="16,0,16,16" Style="{StaticResource AccentButton}"
                     Content="+  New Chat" Command="{Binding NewChatCommand}"
-                    AutomationProperties.Name="New chat"/>
+                    AutomationProperties.Name="New chat" AutomationProperties.AcceleratorKey="Ctrl+N" ToolTip="New chat (Ctrl+N)"/>
 
             <TextBlock Grid.Row="2" Text="RECENT CHATS" Margin="20,0,20,6" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                       Foreground="{DynamicResource TextSecondaryBrush}"/>
 
             <ListBox Grid.Row="3" x:Name="ConversationList" ItemsSource="{Binding Conversations}"
                      SelectedItem="{Binding SelectedConversation, Mode=TwoWay}"
                      Background="Transparent" BorderThickness="0" Margin="8,0"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      AutomationProperties.Name="Conversations">
+                <ListBox.InputBindings>
+                    <KeyBinding Key="F2" Command="{Binding BeginRenameCommand}" CommandParameter="{Binding SelectedConversation}"/>
+                    <KeyBinding Key="Delete" Command="{Binding DeleteConversationCommand}" CommandParameter="{Binding SelectedConversation}"/>
+                </ListBox.InputBindings>
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
@@ -64,14 +77,14 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrushSubtle}"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderBrushSubtle}"/>
                                         </Trigger>
                                         <Trigger Property="IsKeyboardFocused" Value="True">
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource TextPrimaryBrush}"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -101,13 +114,13 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Grid.Column="0" Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center" Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"
                                        Visibility="{Binding IsEditing, Converter={StaticResource InvBoolToVis}}"/>
 
                             <TextBox Grid.Column="0" Text="{Binding EditTitle, UpdateSourceTrigger=PropertyChanged}"
                                      Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}"
-                                     Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource TextPrimaryBrush}"
-                                     CaretBrush="White" BorderBrush="{StaticResource BorderBrushSubtle}" Padding="4,2"
+                                     Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                     CaretBrush="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" Padding="4,2"
                                      AutomationProperties.Name="Conversation title" Loaded="RenameBox_Loaded"
                                      IsVisibleChanged="RenameBox_IsVisibleChanged" KeyDown="RenameBox_KeyDown"/>
 
@@ -155,11 +168,11 @@
             </ListBox>
 
             <TextBlock Grid.Row="3" Text="No conversations yet.&#10;Start one with New Chat." TextAlignment="Center"
-                       Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Top" Margin="20,24"
+                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" Margin="20,24"
                        Visibility="{Binding HasConversations, Converter={StaticResource InvBoolToVis}}"/>
 
             <StackPanel Grid.Row="4" Margin="20,12,20,18">
-                <TextBlock Text="BACKEND STATUS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="BACKEND STATUS" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                     <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,8,0">
                         <Ellipse.Style>
@@ -173,16 +186,16 @@
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="{Binding ConnectionStatus}" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding ConnectionStatus}" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <Button Content="⚙  Settings" Style="{StaticResource GhostButton}" Margin="0,12,0,0" Padding="10,8"
                         HorizontalContentAlignment="Left" Command="{Binding OpenSettingsCommand}"
-                        AutomationProperties.Name="Open settings"/>
+                        AutomationProperties.Name="Open settings" AutomationProperties.AcceleratorKey="Ctrl+," ToolTip="Settings (Ctrl+,)"/>
             </StackPanel>
         </Grid>
 
         <!-- ───────── Main workspace ───────── -->
-        <Grid Grid.Column="1">
+        <Grid Grid.Column="1" AutomationProperties.Name="Chat">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -192,8 +205,8 @@
             </Grid.RowDefinitions>
 
             <!-- Header -->
-            <Border Grid.Row="0" Padding="28,16" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="0,0,0,1">
-                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
+            <Border Grid.Row="0" Padding="28,16" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1">
+                <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
                            Text="{Binding SelectedConversation.DisplayTitle, FallbackValue='New conversation', TargetNullValue='New conversation'}"
                            TextTrimming="CharacterEllipsis"/>
             </Border>
@@ -205,7 +218,7 @@
 
             <!-- Error banner -->
             <Border Grid.Row="2" Margin="28,12,28,0" Padding="14,10" CornerRadius="10"
-                    Background="{StaticResource ErrorBrush}" BorderBrush="{StaticResource ErrorBorderBrush}" BorderThickness="1"
+                    Background="{DynamicResource ErrorBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}" BorderThickness="1"
                     Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}">
                 <DockPanel LastChildFill="True">
                     <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="✕"
@@ -216,7 +229,7 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Retry" Margin="8,0" Padding="12,4"
                             Command="{Binding RetryCommand}" Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}"
                             AutomationProperties.Name="Retry"/>
-                    <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}"
+                    <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" Foreground="{DynamicResource TextPrimaryBrush}"
                                VerticalAlignment="Center"/>
                 </DockPanel>
             </Border>
@@ -241,11 +254,13 @@
                                     <!-- Assistant -->
                                     <StackPanel Visibility="{Binding IsAssistant, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="VocalEye" FontSize="12" FontWeight="SemiBold" Margin="2,0,0,4"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <Border CornerRadius="4,16,16,16" Padding="16,12" Background="{StaticResource SurfaceBrush}"
-                                                BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" HorizontalAlignment="Left">
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <Border CornerRadius="4,16,16,16" Padding="16,12" Background="{DynamicResource SurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" HorizontalAlignment="Left">
                                             <StackPanel>
-                                                <ctl:MarkdownViewer Markdown="{Binding Text}" Foreground="{StaticResource TextPrimaryBrush}"
+                                                <ctl:MarkdownViewer Markdown="{Binding Text}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                    CodeBackground="{DynamicResource CodeBackgroundBrush}" CodeForeground="{DynamicResource CodeForegroundBrush}"
+                                                                    LinkForeground="{DynamicResource LinkBrush}"
                                                                     FontSize="14" AutomationProperties.Name="Assistant message"
                                                                     Visibility="{Binding HasText, Converter={StaticResource BoolToVis}}"/>
 
@@ -254,13 +269,15 @@
                                                               AutomationProperties.Name="Tool results">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate DataType="{x:Type vm:ToolResultViewModel}">
-                                                            <Border Background="{StaticResource SidebarBrush}" CornerRadius="10" Padding="12,10" Margin="0,4"
-                                                                    BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                                                            <Border Background="{DynamicResource SidebarBrush}" CornerRadius="10" Padding="12,10" Margin="0,4"
+                                                                    BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
                                                                 <StackPanel>
                                                                     <StackPanel Orientation="Horizontal">
-                                                                        <TextBlock FontWeight="Bold" Margin="0,0,8,0" Text="✓" Foreground="#22C55E">
+                                                                        <TextBlock FontWeight="Bold" Margin="0,0,8,0">
                                                                             <TextBlock.Style>
                                                                                 <Style TargetType="TextBlock">
+                                                                                    <Setter Property="Text" Value="✓"/>
+                                                                                    <Setter Property="Foreground" Value="#22C55E"/>
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding Success}" Value="False">
                                                                                             <Setter Property="Text" Value="✕"/>
@@ -270,12 +287,12 @@
                                                                                 </Style>
                                                                             </TextBlock.Style>
                                                                         </TextBlock>
-                                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                                        <TextBlock Text="{Binding StatusText}" Margin="8,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                        <TextBlock Text="{Binding StatusText}" Margin="8,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                                     </StackPanel>
 
                                                                     <!-- A failed tool shows its reason right away -->
-                                                                    <TextBlock Text="{Binding Output}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="#FDA4AF">
+                                                                    <TextBlock Text="{Binding Output}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource DangerTextBrush}">
                                                                         <TextBlock.Style>
                                                                             <Style TargetType="TextBlock">
                                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -288,11 +305,11 @@
                                                                         </TextBlock.Style>
                                                                     </TextBlock>
 
-                                                                    <Expander Header="Details" Margin="0,6,0,0" Foreground="{StaticResource TextSecondaryBrush}"
+                                                                    <Expander Header="Details" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                                                                               Visibility="{Binding HasOutput, Converter={StaticResource BoolToVis}}">
                                                                         <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                                                                  MaxHeight="200" VerticalScrollBarVisibility="Auto" BorderThickness="0"
-                                                                                 Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}"
+                                                                                 Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}"
                                                                                  FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,4,0,0"
                                                                                  AutomationProperties.Name="Tool output"/>
                                                                     </Expander>
@@ -311,7 +328,7 @@
                                                                                                 AutomationProperties.Name="Show result in folder"/>
                                                                                     </StackPanel>
                                                                                     <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding Path}" VerticalAlignment="Center"
-                                                                                               TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                                                 </DockPanel>
                                                                             </DataTemplate>
                                                                         </ItemsControl.ItemTemplate>
@@ -327,7 +344,7 @@
                                                               AutomationProperties.Name="Tool approvals">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate DataType="{x:Type vm:ApprovalCardViewModel}">
-                                                            <Border Background="#1B2347" CornerRadius="12" Padding="14" Margin="0,6" MinWidth="420"
+                                                            <Border Background="{DynamicResource ApprovalCardBrush}" CornerRadius="12" Padding="14" Margin="0,6" MinWidth="420"
                                                                     BorderBrush="#7C3AED" BorderThickness="1">
                                                                 <StackPanel>
                                                                     <DockPanel>
@@ -345,14 +362,14 @@
                                                                                     </Style.Triggers>
                                                                                 </Style>
                                                                             </Border.Style>
-                                                                            <TextBlock Text="{Binding RiskLabel}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                                            <TextBlock Text="{Binding RiskLabel}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                                         </Border>
                                                                         <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="15"
-                                                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                                     </DockPanel>
 
                                                                     <TextBlock Text="{Binding Summary.Headline}" TextWrapping="Wrap" Margin="0,8,0,8"
-                                                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
 
                                                                     <ItemsControl ItemsSource="{Binding Summary.Fields}">
                                                                         <ItemsControl.ItemTemplate>
@@ -362,9 +379,9 @@
                                                                                         <ColumnDefinition Width="90"/>
                                                                                         <ColumnDefinition Width="*"/>
                                                                                     </Grid.ColumnDefinitions>
-                                                                                    <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                                                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                                                     <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"
-                                                                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                                                 </Grid>
                                                                             </DataTemplate>
                                                                         </ItemsControl.ItemTemplate>
@@ -374,16 +391,16 @@
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate>
                                                                                 <Expander Header="{Binding Label}" IsExpanded="{Binding ExpandedByDefault, Mode=OneWay}"
-                                                                                          Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2">
+                                                                                          Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2">
                                                                                     <StackPanel>
                                                                                         <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                                                                                  MaxHeight="240" VerticalScrollBarVisibility="Auto"
-                                                                                                 Background="{StaticResource SidebarBrush}" Foreground="{StaticResource TextPrimaryBrush}"
-                                                                                                 BorderBrush="{StaticResource BorderBrushSubtle}" Padding="8" Margin="0,4,0,0"
+                                                                                                 Background="{DynamicResource SidebarBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                                 BorderBrush="{DynamicResource BorderBrushSubtle}" Padding="8" Margin="0,4,0,0"
                                                                                                  FontFamily="Cascadia Mono, Consolas" FontSize="12"
                                                                                                  AutomationProperties.Name="Preview of what will be created or sent"/>
                                                                                         <TextBlock Text="{Binding Caption}" FontSize="11" Margin="0,2,0,0"
-                                                                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                                                     </StackPanel>
                                                                                 </Expander>
                                                                             </DataTemplate>
@@ -391,11 +408,11 @@
                                                                     </ItemsControl>
 
                                                                     <CheckBox Content="Show raw arguments" IsChecked="{Binding ShowRawArguments}" Margin="0,8,0,0"
-                                                                              Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                                     <TextBox Text="{Binding RawArguments, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                                                              MaxHeight="200" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0" Padding="8"
-                                                                             Background="{StaticResource SidebarBrush}" Foreground="{StaticResource TextPrimaryBrush}"
-                                                                             BorderBrush="{StaticResource BorderBrushSubtle}"
+                                                                             Background="{DynamicResource SidebarBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                             BorderBrush="{DynamicResource BorderBrushSubtle}"
                                                                              FontFamily="Cascadia Mono, Consolas" FontSize="12"
                                                                              Visibility="{Binding ShowRawArguments, Converter={StaticResource BoolToVis}}"
                                                                              AutomationProperties.Name="Raw tool arguments"/>
@@ -410,7 +427,7 @@
                                                                                 CommandParameter="{Binding}" AutomationProperties.Name="Deny this action"/>
                                                                     </StackPanel>
                                                                     <TextBlock Text="{Binding StatusText}" FontSize="12" Margin="0,8,0,0"
-                                                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                                 </StackPanel>
                                                             </Border>
                                                         </DataTemplate>
@@ -418,16 +435,16 @@
                                                 </ItemsControl>
 
                                                 <TextBlock Text="{Binding ToolSummary}" FontSize="12" Margin="0,6,0,0"
-                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
                                                            Visibility="{Binding ToolSummary, Converter={StaticResource NullToCollapsed}}"/>
                                                 <TextBlock Text="Responding…" FontSize="12" Margin="0,6,0,0" FontStyle="Italic"
-                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
                                                            Visibility="{Binding IsStreaming, Converter={StaticResource BoolToVis}}"/>
                                                 <TextBlock Text="{Binding ModelLabel}" FontSize="11" Margin="0,6,0,0"
-                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
                                                            Visibility="{Binding ModelLabel, Converter={StaticResource NullToCollapsed}}"/>
                                                 <TextBlock Text="Response stopped before it finished." FontSize="12" Margin="0,6,0,0"
-                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
                                                            Visibility="{Binding IsIncomplete, Converter={StaticResource BoolToVis}}"/>
                                             </StackPanel>
                                         </Border>
@@ -439,12 +456,12 @@
                 </ScrollViewer>
 
                 <Border HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,230,0,0" Padding="22,16" CornerRadius="14"
-                        Background="{StaticResource SurfaceBrush}" BorderBrush="#7C3AED" BorderThickness="1" MaxWidth="460"
+                        Background="{DynamicResource SurfaceBrush}" BorderBrush="#7C3AED" BorderThickness="1" MaxWidth="460"
                         Visibility="{Binding NeedsSetup, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
-                        <TextBlock Text="Set up a model to start chatting" FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Set up a model to start chatting" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="VocalEye needs an API key from a provider such as Groq or Gemini, or a local Ollama install." TextWrapping="Wrap"
-                                   Margin="0,6,0,12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                   Margin="0,6,0,12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                         <Button Content="Open Settings" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" Padding="18,8"
                                 Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="Open settings to add a provider key"/>
                     </StackPanel>
@@ -453,9 +470,9 @@
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                             Visibility="{Binding ShowWelcome, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="Welcome to VocalEye" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center"
-                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
                     <TextBlock Text="Ask anything to get started." Margin="0,8,0,0" HorizontalAlignment="Center"
-                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
                 </StackPanel>
             </Grid>
 
@@ -466,8 +483,8 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Deny all" Style="{StaticResource GhostButton}" Padding="12,4"
                             Command="{Binding DenyAllCommand}" AutomationProperties.Name="Deny all waiting actions"/>
-                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}"
-                               Text="{Binding PendingApprovalsText}"/>
+                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"
+                               Text="{Binding PendingApprovalsText}" AutomationProperties.LiveSetting="Polite"/>
                 </DockPanel>
             </Border>
             <DockPanel Margin="4,8,4,0">
@@ -481,14 +498,14 @@
                     </Style>
                 </DockPanel.Style>
                 <TextBlock DockPanel.Dock="Left" Text="Model" VerticalAlignment="Center" Margin="0,0,10,0"
-                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
                 <ComboBox x:Name="ModelPicker" DockPanel.Dock="Left" Style="{StaticResource DarkComboBox}" MinWidth="280" MaxWidth="380"
                           ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
                           AutomationProperties.Name="Model for the next message" IsEnabled="{Binding IsStreaming, Converter={StaticResource InvBoolToBool}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ModelOptionViewModel}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock Text="  ⚠" Foreground="#F59E0B" ToolTip="{Binding Warning}"
                                            Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
@@ -496,10 +513,10 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
                 <TextBlock Text="{Binding SelectedModelWarning}" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"
-                           Foreground="#FBBF24" FontSize="12" Visibility="{Binding HasSelectedModelWarning, Converter={StaticResource BoolToVis}}"/>
+                           Foreground="{DynamicResource WarningTextBrush}" FontSize="12" Visibility="{Binding HasSelectedModelWarning, Converter={StaticResource BoolToVis}}"/>
             </DockPanel>
             <Border Margin="0,8,0,22" Padding="14,10" CornerRadius="16"
-                    Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1">
+                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -509,13 +526,13 @@
                     <TextBox x:Name="Composer" Grid.Column="0" Text="{Binding DraftMessage, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="24" MaxHeight="160"
                              VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"
-                             Foreground="{StaticResource TextPrimaryBrush}" CaretBrush="White" FontSize="14"
+                             Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource TextPrimaryBrush}" FontSize="14"
                              VerticalContentAlignment="Center" PreviewKeyDown="Composer_PreviewKeyDown"
                              AutomationProperties.Name="Message composer"
                              AutomationProperties.HelpText="Type a message. Enter sends, Shift+Enter adds a new line."/>
 
                     <TextBlock Grid.Column="0" Text="Ask VocalEye…" IsHitTestVisible="False" Margin="2,0,0,0"
-                               VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}">
+                               VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -532,11 +549,15 @@
                             Command="{Binding SendMessageCommand}" AutomationProperties.Name="Send message"
                             Visibility="{Binding IsStreaming, Converter={StaticResource InvBoolToVis}}"/>
                     <Button Grid.Column="1" Margin="10,0,0,0" Content="■  Stop" Style="{StaticResource AccentButton}"
-                            Command="{Binding StopResponseCommand}" AutomationProperties.Name="Stop response"
+                            Command="{Binding StopResponseCommand}" AutomationProperties.Name="Stop response" AutomationProperties.AcceleratorKey="Escape" ToolTip="Stop (Esc)"
                             Visibility="{Binding IsStreaming, Converter={StaticResource BoolToVis}}"/>
                 </Grid>
             </Border>
             </StackPanel>
         </Grid>
+
+        <!-- Read out by screen readers ("VocalEye replied", "Approval needed: …"); invisible on screen. -->
+        <TextBlock Grid.Column="1" Text="{Binding StatusAnnouncement}" AutomationProperties.LiveSetting="Polite"
+                   AutomationProperties.Name="Status" Opacity="0" Width="1" Height="1" IsHitTestVisible="False" Focusable="False"/>
     </Grid>
 </UserControl>

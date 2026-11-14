@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light palette. Both palettes MUST define exactly the same keys (a unit test checks this).
+         Views use DynamicResource references so the theme can change while the app is running. -->
+    <SolidColorBrush x:Key="SidebarBrush" Color="#E9EDF7"/>
+    <SolidColorBrush x:Key="WorkspaceBrush" Color="#F6F8FC"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#E6EAF5"/>
+    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#D3DAEA"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#172033"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5B6785"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#FDECEF"/>
+    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#E11D48"/>
+    <SolidColorBrush x:Key="ApprovalCardBrush" Color="#F1ECFD"/>
+    <SolidColorBrush x:Key="CodeBackgroundBrush" Color="#EEF1F8"/>
+    <SolidColorBrush x:Key="CodeForegroundBrush" Color="#5B21B6"/>
+    <SolidColorBrush x:Key="LinkBrush" Color="#2457D6"/>
+    <SolidColorBrush x:Key="DangerTextBrush" Color="#BE123C"/>
+    <SolidColorBrush x:Key="WarningTextBrush" Color="#92400E"/>
+</ResourceDictionary>

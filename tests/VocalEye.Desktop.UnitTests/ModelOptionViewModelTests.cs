@@ -1,6 +1,7 @@
 using FluentAssertions;
 using VocalEye.Desktop.App.ViewModels;
 using VocalEye.Desktop.Core.DTOs;
+using Xunit;
 
 namespace VocalEye.Desktop.UnitTests;
 

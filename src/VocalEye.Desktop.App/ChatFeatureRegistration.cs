@@ -17,6 +17,14 @@ public static class ChatFeatureRegistration
     /// </summary>
     public static IServiceCollection AddChatFeature(this IServiceCollection services, Uri backendBaseUrl)
     {
+        // Apply the saved theme right now, before the first window exists, so the app starts in the theme the user
+        // chose (Dark, Light or Match Windows) instead of flashing or staying on a default. The same instance is
+        // registered below, so later changes in Settings → General reuse it.
+        var theme = new ThemeService();
+        theme.Apply(new JsonFileSettingsStore().LoadAsync().GetAwaiter().GetResult().Theme);
+        services.AddSingleton(theme);
+        services.AddSingleton<IThemeService>(theme);
+
         services.AddChatApiClient(backendBaseUrl);
 
         // ChatService (the typed HttpClient registered above) also provides GET /api/tools and GET /api/models.
@@ -36,6 +44,15 @@ public static class ChatFeatureRegistration
         services.AddSingleton<IFolderProbe, DirectoryFolderProbe>();
         services.AddSingleton<IBackendEnvironmentApplier, BackendEnvironmentApplier>();
         services.AddSingleton<IBackendRestarter, BackendRestarter>();
+
+        // Phase 5: desktop experience (theme, tray, hotkey, notifications, window position).
+        services.AddSingleton<TrayService>();
+        services.AddSingleton<INotificationService>(sp => sp.GetRequiredService<TrayService>());
+        services.AddSingleton<WindowShell>();
+        services.AddSingleton<IWindowShell>(sp => sp.GetRequiredService<WindowShell>());
+        services.AddSingleton<IShellPreferencesApplier>(sp => sp.GetRequiredService<WindowShell>());
+        services.AddSingleton<IAppActivity>(sp => sp.GetRequiredService<WindowShell>());
+        services.AddSingleton<PreferencesViewModel>();
 
         services.AddSingleton<ChatViewModel>();
         services.AddSingleton<SettingsViewModel>();

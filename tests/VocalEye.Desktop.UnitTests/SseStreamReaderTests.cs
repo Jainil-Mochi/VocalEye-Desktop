@@ -1,6 +1,7 @@
 using System.Text;
 using FluentAssertions;
 using VocalEye.Desktop.ApiClient;
+using Xunit;
 
 namespace VocalEye.Desktop.UnitTests;
 
