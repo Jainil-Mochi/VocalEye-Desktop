@@ -106,6 +106,9 @@ public partial class ChatViewModel : ObservableObject
     private bool _canRetry;
 
     /// <summary>Text for the sidebar "Backend status" area; set by the Phase 1 connection monitor.</summary>
+    /// <summary>True when the sidebar is shown as a 72 px icon rail (Ctrl+B).</summary>
+    [ObservableProperty] private bool _isSidebarCollapsed;
+
     [ObservableProperty] private string _connectionStatus = "Checking backend…";
     [ObservableProperty] private bool _isConnected;
 
@@ -187,6 +190,7 @@ public partial class ChatViewModel : ObservableObject
             var saved = await _settingsStore.LoadAsync();
             _conversationModels.Clear();
             foreach (var pair in saved.ConversationModels) _conversationModels[pair.Key] = pair.Value;
+            IsSidebarCollapsed = saved.SidebarCollapsed;
         }
         catch (Exception) { /* remembered models are a convenience */ }
     }
@@ -241,6 +245,25 @@ public partial class ChatViewModel : ObservableObject
 
     private ModelSelectionDto? CurrentModelSelection() =>
         SelectedModel is { } m ? new ModelSelectionDto { Provider = m.Provider, Model = m.Model } : null;
+
+    [RelayCommand]
+    private void ToggleSidebar()
+    {
+        IsSidebarCollapsed = !IsSidebarCollapsed;
+        _ = PersistSidebarAsync(IsSidebarCollapsed);
+    }
+
+    private async Task PersistSidebarAsync(bool collapsed)
+    {
+        if (_settingsStore is null) return;
+        try
+        {
+            var settings = await _settingsStore.LoadAsync();
+            settings.SidebarCollapsed = collapsed;
+            await _settingsStore.SaveAsync(settings);
+        }
+        catch (Exception) { /* remembering the sidebar is a convenience */ }
+    }
 
     /// <summary>Ctrl+L and the global shortcut: put the cursor in the message box.</summary>
     [RelayCommand]

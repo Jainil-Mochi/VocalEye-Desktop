@@ -1,0 +1,202 @@
+<Window x:Class="VocalEye.Desktop.App.Views.DesignLabWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="clr-namespace:VocalEye.Desktop.App.Controls"
+        Title="VocalEye design lab" Width="1000" Height="780" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource WorkspaceBrush}"
+        FontFamily="{DynamicResource FontUi}" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/VocalEye.Desktop.App;component/Themes/SettingsTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="LabTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{StaticResource FontSizeLead}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                <Setter Property="Margin" Value="0,28,0,10"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,24,32,40" MaxWidth="900" HorizontalAlignment="Left">
+
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Dark" Click="OnDark" Style="{StaticResource SecondaryButton}" AutomationProperties.Name="Preview the dark theme"/>
+                    <Button Content="Light" Click="OnLight" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" AutomationProperties.Name="Preview the light theme"/>
+                    <Button Content="Match Windows" Click="OnSystem" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" AutomationProperties.Name="Preview the Windows theme"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Design lab" FontSize="{StaticResource FontSizeDisplay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Every colour, type size, control and loader in one place. Theme buttons here only preview; they don't change your saved choice."
+                               Style="{StaticResource MutedText}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock Text="Colours" Style="{StaticResource LabTitle}"/>
+            <WrapPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource WorkspaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="Workspace" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="Sidebar" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="Surface" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource SurfaceHoverBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="SurfaceHover" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource BorderBrushSubtle}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="BorderSubtle" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="TextPrimary" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource TextSecondaryBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="TextSecondary" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource ApprovalCardBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="ApprovalCard" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource CodeBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="CodeBackground" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource CodeForegroundBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="CodeForeground" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource LinkBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="Link" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource ErrorBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="Error" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource ErrorBorderBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="ErrorBorder" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource DangerTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="DangerText" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,12" Width="118">
+                        <Border Height="44" CornerRadius="8" Background="{DynamicResource WarningTextBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"/>
+                        <TextBlock Text="WarningText" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+            </WrapPanel>
+
+            <TextBlock Text="Type" Style="{StaticResource LabTitle}"/>
+            <Border Style="{StaticResource Card}" Margin="0">
+                <StackPanel>
+                    <TextBlock Text="Display 28 — Welcome to VocalEye" FontSize="{StaticResource FontSizeDisplay}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Title 20 — Create a PDF about AI" FontSize="{StaticResource FontSizeTitle}" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Lead 16 — A short sentence that introduces a section." FontSize="{StaticResource FontSizeLead}" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Body 14 — The quick brown fox jumps over the lazy dog. 0123456789" FontSize="{StaticResource FontSizeBody}" Margin="0,6,0,0" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Caption 12 — Secondary details and hints" FontSize="{StaticResource FontSizeCaption}" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock Text="Mono 13 — var reply = await chat.SendAsync(message);" FontFamily="{StaticResource FontMono}" FontSize="13" Margin="0,8,0,0" Foreground="{DynamicResource CodeForegroundBrush}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock FontFamily="{StaticResource FontIcons}" FontSize="20" Foreground="{DynamicResource TextPrimaryBrush}">
+                            <Run Text="{StaticResource GlyphAdd}"/><Run Text="   "/>
+                            <Run Text="{StaticResource GlyphSearch}"/><Run Text="   "/>
+                            <Run Text="{StaticResource GlyphSettings}"/><Run Text="   "/>
+                            <Run Text="{StaticResource GlyphEdit}"/><Run Text="   "/>
+                            <Run Text="{StaticResource GlyphDelete}"/><Run Text="   "/>
+                            <Run Text="{StaticResource GlyphCopy}"/><Run Text="   "/>
+                            <Run Text="{StaticResource GlyphCheck}"/><Run Text="   "/>
+                            <Run Text="{StaticResource GlyphSend}"/><Run Text="   "/>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Buttons" Style="{StaticResource LabTitle}"/>
+            <WrapPanel>
+                <Button Content="Primary" Style="{StaticResource PrimaryButton}" Margin="0,0,10,10" AutomationProperties.Name="Primary button sample"/>
+                <Button Content="Secondary" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" AutomationProperties.Name="Secondary button sample"/>
+                <Button Content="Danger" Style="{StaticResource DangerButton}" Margin="0,0,10,10" AutomationProperties.Name="Danger button sample"/>
+                <Button Content="Ghost" Style="{StaticResource GhostButton}" Margin="0,0,10,10" AutomationProperties.Name="Ghost button sample"/>
+                <Button Content="Disabled" Style="{StaticResource PrimaryButton}" IsEnabled="False" Margin="0,0,10,10" AutomationProperties.Name="Disabled button sample"/>
+                <Button Content="{StaticResource GlyphSettings}" Style="{StaticResource IconButton}" Margin="0,0,6,10" ToolTip="Icon button" AutomationProperties.Name="Icon button sample: settings"/>
+                <Button Content="{StaticResource GlyphCopy}" Style="{StaticResource IconButton}" Margin="0,0,6,10" ToolTip="Copy" AutomationProperties.Name="Icon button sample: copy"/>
+                <Button Content="{StaticResource GlyphDelete}" Style="{StaticResource IconButton}" Margin="0,0,6,10" ToolTip="Delete" AutomationProperties.Name="Icon button sample: delete"/>
+            </WrapPanel>
+
+            <TextBlock Text="Inputs" Style="{StaticResource LabTitle}"/>
+            <WrapPanel>
+                <TextBox Style="{StaticResource DarkTextBox}" Width="260" Text="A text box" Margin="0,0,12,12" AutomationProperties.Name="Text box sample"/>
+                <PasswordBox Style="{StaticResource DarkPasswordBox}" Width="220" Password="secret" Margin="0,0,12,12" AutomationProperties.Name="Password box sample"/>
+                <ComboBox Style="{StaticResource DarkComboBox}" Width="220" SelectedIndex="0" Margin="0,0,12,12" AutomationProperties.Name="Drop-down sample">
+                    <ComboBoxItem Content="Llama 3.3 70B  ·  groq"/>
+                    <ComboBoxItem Content="Gemini 2.0 Flash  ·  gemini"/>
+                    <ComboBoxItem Content="GPT-4o mini  ·  openai"/>
+                </ComboBox>
+                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Toggle switch" IsChecked="True" Margin="0,4,18,12"/>
+                <CheckBox Style="{StaticResource DarkCheckBox}" Content="Check box" Margin="0,4,0,12"/>
+            </WrapPanel>
+
+            <TextBlock Text="Logo orb" Style="{StaticResource LabTitle}"/>
+            <Border Style="{StaticResource Card}" Margin="0">
+                <WrapPanel>
+                    <StackPanel Margin="0,0,36,0" HorizontalAlignment="Center"><ctl:OrbLogo State="Idle" Width="96" Height="96"/><TextBlock Text="Idle" HorizontalAlignment="Center" Style="{StaticResource MutedText}"/></StackPanel>
+                    <StackPanel Margin="0,0,36,0" HorizontalAlignment="Center"><ctl:OrbLogo State="Working" Width="96" Height="96"/><TextBlock Text="Working" HorizontalAlignment="Center" Style="{StaticResource MutedText}"/></StackPanel>
+                    <StackPanel Margin="0,0,36,0" HorizontalAlignment="Center"><ctl:OrbLogo State="Error" Width="96" Height="96"/><TextBlock Text="Error" HorizontalAlignment="Center" Style="{StaticResource MutedText}"/></StackPanel>
+                    <StackPanel Margin="0,0,36,0" HorizontalAlignment="Center">
+                        <ctl:OrbLogo x:Name="SuccessOrb" State="Idle" Width="96" Height="96"/>
+                        <Button Content="Play success" Click="OnPlaySuccess" Style="{StaticResource SecondaryButton}" Padding="12,5" AutomationProperties.Name="Play the success animation"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center"><ctl:OrbLogo State="Idle" Width="32" Height="32"/><TextBlock Text="32 px (title bar: 26)" Style="{StaticResource MutedText}" Margin="0,6,0,0"/></StackPanel>
+                </WrapPanel>
+            </Border>
+
+            <TextBlock Text="Loaders" Style="{StaticResource LabTitle}"/>
+            <Border Style="{StaticResource Card}" Margin="0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ctl:TypingDots VerticalAlignment="Center"/>
+                        <TextBlock Text="  Thinking…" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,16,0,0">
+                        <ctl:ShimmerBlock Width="420" Height="12" Margin="0,0,0,8"/>
+                        <ctl:ShimmerBlock Width="340" Height="12" Margin="0,0,0,8"/>
+                        <ctl:ShimmerBlock Width="260" Height="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Badges, tooltips and menus" Style="{StaticResource LabTitle}"/>
+            <WrapPanel>
+                <Border Style="{StaticResource Chip}" Margin="0,0,10,10"><TextBlock Text="Llama 3.3 · Groq" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/></Border>
+                <Border CornerRadius="8" Padding="8,2" Background="#33F59E0B" Margin="0,0,10,10"><TextBlock Text="Makes changes" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/></Border>
+                <Border CornerRadius="8" Padding="8,2" Background="#55F43F5E" Margin="0,0,10,10"><TextBlock Text="Sends / irreversible" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/></Border>
+                <Border CornerRadius="8" Padding="8,2" Background="#333B82F6" Margin="0,0,10,10"><TextBlock Text="Read only" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/></Border>
+                <Button Content="Hover for a tooltip" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" ToolTip="This is the tooltip style." AutomationProperties.Name="Tooltip sample">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Rename"/>
+                            <MenuItem Header="Delete"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <TextBlock Text="(right-click the button for the menu)" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,0,10"/>
+            </WrapPanel>
+
+            <TextBlock Text="Scroll bar" Style="{StaticResource LabTitle}"/>
+            <ListBox x:Name="ScrollSample" Height="150" Width="320" HorizontalAlignment="Left" Background="{DynamicResource SurfaceBrush}"
+                     BorderBrush="{DynamicResource BorderBrushSubtle}" Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.Name="Scroll bar sample list"/>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

@@ -14,6 +14,8 @@ public sealed class AppSettings
     public bool NotificationsEnabled { get; set; } = true;
     public bool HotkeyEnabled { get; set; } = true;
     public string Hotkey { get; set; } = "Ctrl+Alt+Space";
+    public MotionMode Motion { get; set; } = MotionMode.Expressive;
+    public bool SidebarCollapsed { get; set; }
     public bool TrayHintShown { get; set; }
     public WindowPlacementSettings? Window { get; set; }
     public bool DesktopCommandsEnabled { get; set; } = true;

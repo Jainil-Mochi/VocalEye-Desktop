@@ -1,5 +1,6 @@
-using System.Windows;
 using Microsoft.Win32;
+using System.Net.NetworkInformation;
+using System.Windows;
 using VocalEye.Desktop.Core.Interfaces;
 using VocalEye.Desktop.Core.Settings;
 using ThemeMode = VocalEye.Desktop.Core.Settings.ThemeMode;
@@ -15,6 +16,7 @@ public sealed class ThemeService : IThemeService, IDisposable
 {
     private const string DarkUri = "/VocalEye.Desktop.App;component/Themes/Palette.Dark.xaml";
     private const string LightUri = "/VocalEye.Desktop.App;component/Themes/Palette.Light.xaml";
+    private const string ControlsUri = "/VocalEye.Desktop.App;component/Themes/Controls.xaml";
 
     private ThemeMode _mode = ThemeMode.Dark;
     private bool _subscribed;
@@ -37,9 +39,19 @@ public sealed class ThemeService : IThemeService, IDisposable
             return;
         }
 
+        EnsureDesignSystem(app);
+
         var resources = app.Resources.MergedDictionaries;
         if (resources.Any(d => d.Source?.OriginalString.Contains("Themes/Palette.", StringComparison.OrdinalIgnoreCase) == true)) return;
         resources.Add(new ResourceDictionary { Source = new Uri(DarkUri, UriKind.Relative) });
+    }
+
+    /// <summary>Loads design tokens and the restyled base controls (scroll bars, tooltips, menus, buttons) once, app-wide.</summary>
+    private static void EnsureDesignSystem(Application app)
+    {
+        var resources = app.Resources.MergedDictionaries;
+        if (resources.Any(d => d.Source?.OriginalString.Contains("Themes/Controls.xaml", StringComparison.OrdinalIgnoreCase) == true)) return;
+        resources.Add(new ResourceDictionary { Source = new Uri(ControlsUri, UriKind.Relative) });
     }
 
     /// <summary>Raised after the palette changed (the window uses it to switch the title bar).</summary>
@@ -69,6 +81,7 @@ public sealed class ThemeService : IThemeService, IDisposable
             _ => WindowsPrefersDark()
         };
 
+        EnsureDesignSystem(Application.Current);
         var resources = Application.Current.Resources.MergedDictionaries;
         foreach (var old in resources.Where(d => d.Source?.OriginalString.Contains("Themes/Palette.", StringComparison.OrdinalIgnoreCase) == true).ToList())
             resources.Remove(old);

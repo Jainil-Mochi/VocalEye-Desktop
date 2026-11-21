@@ -25,6 +25,9 @@ public partial class MainViewModel : ObservableObject
     /// <summary>True while the Settings screen is shown on top of the dashboard or the chat.</summary>
     [ObservableProperty] private bool isSettingsOpen;
 
+    /// <summary>The animated opening screen's progress (real startup steps, slow hint, failure state).</summary>
+    public StartupViewModel Startup { get; } = new();
+
     /// <summary>Phase 2/3 chat, shown once the backend is connected.</summary>
     public ChatViewModel Chat { get; }
 
@@ -64,33 +67,51 @@ public partial class MainViewModel : ObservableObject
         IsBusy = true;
         ConnectionStatus = "Connecting...";
         PublishStatusToChat();
+        Startup.Begin();
 
+        var step = 0;
         var loadChat = false;
         try
         {
-            // Saved keys and settings are handed to the backend through its environment at launch.
+            // Step 1: saved keys and settings are handed to the backend through its environment, then it is started.
+            Startup.StepStarted(0);
             await _environment.ApplyCurrentAsync(cancellationToken);
-
             var ready = await _manager.StartAsync(cancellationToken);
-            IsConnected = ready && await _connection.CheckHealthAsync(cancellationToken);
-            ConnectionStatus = IsConnected ? "Connected" : "Backend unavailable";
 
-            if (IsConnected)
+            if (!ready)
             {
-                var info = await _connection.GetInfoAsync(cancellationToken);
-                BackendDetails = info is null
-                    ? "Backend is healthy; optional /api/info endpoint did not return data."
-                    : $"{info.Name} | Version: {info.Version} | Environment: {info.Environment}";
-                loadChat = true;
+                IsConnected = false;
+                ConnectionStatus = "Backend unavailable";
+                BackendDetails = "Check BaseUrl, backend startup, and the /health endpoint in appsettings.json.";
+                Startup.Fail(0, "The backend didn't start", BackendDetails);
             }
             else
             {
-                BackendDetails = "Check BaseUrl, backend startup, and the /health endpoint in appsettings.json.";
+                // Step 2: it must answer /health.
+                step = 1;
+                Startup.StepStarted(1);
+                IsConnected = await _connection.CheckHealthAsync(cancellationToken);
+                ConnectionStatus = IsConnected ? "Connected" : "Backend unavailable";
+
+                if (IsConnected)
+                {
+                    var info = await _connection.GetInfoAsync(cancellationToken);
+                    BackendDetails = info is null
+                        ? "Backend is healthy; optional /api/info endpoint did not return data."
+                        : $"{info.Name} | Version: {info.Version} | Environment: {info.Environment}";
+                    loadChat = true;
+                }
+                else
+                {
+                    BackendDetails = "Check BaseUrl, backend startup, and the /health endpoint in appsettings.json.";
+                    Startup.Fail(1, "The backend isn't answering", BackendDetails);
+                }
             }
         }
         catch (OperationCanceledException)
         {
             ConnectionStatus = "Connection cancelled";
+            Startup.Fail(step, "Connection cancelled", "Press Retry to try again.");
         }
         catch (Exception ex)
         {
@@ -98,6 +119,7 @@ public partial class MainViewModel : ObservableObject
             IsConnected = false;
             ConnectionStatus = "Connection failed";
             BackendDetails = ex.Message;
+            Startup.Fail(step, "Connection failed", ex.Message);
         }
         finally
         {
@@ -109,7 +131,11 @@ public partial class MainViewModel : ObservableObject
         {
             try
             {
+                // Step 3: conversations, tools and models.
+                Startup.StepStarted(2);
                 await Chat.InitializeAsync();
+                await Startup.FinishAsync();
+
                 // First run: no provider key yet, so open Settings instead of leaving the user at a chat that can't answer.
                 if (Chat.NeedsSetup && !_setupPromptShown)
                 {
@@ -117,7 +143,11 @@ public partial class MainViewModel : ObservableObject
                     await ShowSettingsAsync("Models");
                 }
             }
-            catch (Exception ex) { _logger.LogError(ex, "Loading the chat failed."); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Loading the chat failed.");
+                Startup.Fail(2, "Couldn't load your chats", ex.Message);
+            }
         }
     }
 
@@ -136,10 +166,26 @@ public partial class MainViewModel : ObservableObject
         IsConnected = backendReady;
         ConnectionStatus = backendReady ? "Connected" : "Backend unavailable";
         PublishStatusToChat();
-        if (!backendReady) return;
+
+        if (!backendReady)
+        {
+            // Bring the opening screen back so the failure is clear, with Retry and Settings.
+            Startup.Fail(0, "The backend didn't come back",
+                "Open Settings to check your keys and folders, then press Save and apply again.");
+            return;
+        }
+
+        var wasFailed = Startup.Phase == StartupPhase.Failed;
+        if (wasFailed)
+        {
+            Startup.Begin();
+            Startup.StepStarted(2);
+        }
 
         try { await Chat.ReloadModelsAsync(); }
         catch (Exception ex) { _logger.LogError(ex, "Reloading models failed."); }
+
+        if (wasFailed) await Startup.FinishAsync();
     }
 
     private void PublishStatusToChat()

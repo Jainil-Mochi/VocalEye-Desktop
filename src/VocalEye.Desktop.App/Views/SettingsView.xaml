@@ -413,6 +413,23 @@
 
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
+                                <TextBlock Text="Animations" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                                <ComboBox Style="{StaticResource DarkComboBox}" ItemsSource="{Binding Preferences.MotionOptions}"
+                                          SelectedItem="{Binding Preferences.SelectedMotion, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="240"
+                                          AutomationProperties.Name="Animations">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:MotionOption}">
+                                            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,8,0,0"
+                                           Text="Expressive uses every animation, Subtle shortens them, Off removes decorative motion. Windows' own &quot;Show animations&quot; setting always applies too."/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
                                 <CheckBox Style="{StaticResource DarkCheckBox}" IsChecked="{Binding Preferences.CloseToTray}"
                                           Content="Keep VocalEye running in the tray when I close the window"/>
                                 <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="22,0,0,8"
@@ -437,6 +454,16 @@
                                 </StackPanel>
                                 <TextBlock Text="{Binding Preferences.HotkeyStatus}" Style="{StaticResource MutedText}" FontSize="12" Margin="22,8,0,0"
                                            AutomationProperties.LiveSetting="Polite"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Design lab" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,4,0,10"
+                                           Text="A page showing every colour, control and loader. Handy for checking both themes."/>
+                                <Button Content="Open the design lab" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                                        Command="{Binding Preferences.OpenDesignLabCommand}" AutomationProperties.Name="Open the design lab"/>
                             </StackPanel>
                         </Border>
 

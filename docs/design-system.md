@@ -1,0 +1,30 @@
+# VocalEye Desktop — design system (D0)
+
+Colours change with the theme and live in `Themes/Palette.Dark.xaml` / `Palette.Light.xaml` (same keys in both).
+Everything else lives in `Themes/Tokens.xaml`. Use these instead of one-off numbers.
+
+| Need | Use |
+|---|---|
+| Text, surfaces, borders | `{DynamicResource TextPrimaryBrush}`, `SurfaceBrush`, `BorderBrushSubtle` … (always **Dynamic**, never Static) |
+| Brand accent | `{StaticResource AccentBrush}` (violet → blue, same in both themes) |
+| Fonts | `FontUi` (Inter), `FontMono` (JetBrains Mono), `FontIcons` (Segoe Fluent Icons) |
+| Sizes | `FontSizeCaption 12 · Body 14 · Lead 16 · Title 20 · Display 28` |
+| Spacing | `SpaceXs 4 · Sm 8 · Md 12 · Lg 16 · Xl 24 · Xxl 32` |
+| Corners | `CornerSm 6 · Md 10 · Lg 14 · Xl 20 · Pill` |
+| Motion | `DurFast .12 s · Base .2 · Slow .32 · Slower .5`, easing `EaseOut`, `EaseInOut` |
+| Icons | `Text="{StaticResource GlyphSettings}"` with `FontFamily="{StaticResource FontIcons}"` (no emoji) |
+
+Controls (in `Themes/Controls.xaml`): `PrimaryButton`, `SecondaryButton`, `DangerButton`, `IconButton`,
+`ToggleSwitch`, `Chip`; scroll bars, tooltips, context menus are restyled app-wide.
+Custom controls (`Controls/`): `OrbLogo` (states Idle / Working / Error / Success), `TypingDots`, `ShimmerBlock`.
+
+Rules
+* Animate only opacity and transforms. Stop animations when a control is hidden. Respect `MotionSettings`.
+* Every icon-only button needs `AutomationProperties.Name` and a tooltip.
+* Anything new gets a row in the design lab (Settings → General → Open the design lab).
+
+## Opening screen (D2)
+`Views/SplashView` is driven by `StartupViewModel` (real progress, not a fake bar): three steps — starting the backend,
+checking it is healthy, loading models and chats. It has a "taking longer than usual" hint after 8 s, a failure state with
+Retry / Open settings / Copy details, a minimum display time (so it never flashes) and a hand-off fade into the app.
+The orb shows the phase: working (spinning ring), success (one ripple), error (dim, red).
