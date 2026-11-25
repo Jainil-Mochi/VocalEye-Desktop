@@ -28,3 +28,11 @@ Rules
 checking it is healthy, loading models and chats. It has a "taking longer than usual" hint after 8 s, a failure state with
 Retry / Open settings / Copy details, a minimum display time (so it never flashes) and a hand-off fade into the app.
 The orb shows the phase: working (spinning ring), success (one ripple), error (dim, red).
+
+## Chat visuals (D3)
+* **Messages:** your messages are gradient bubbles on the right; VocalEye's replies sit on the page with a small orb avatar
+  (it only animates while that reply is being written), the name and the model, and hover actions (Copy).
+* **Loaders:** three bouncing dots + "Thinking" before the first word; a blinking caret while text streams; the Send button
+  morphs into Stop; the message box gets a pulsing accent outline; grey shimmer rows while chats or history load.
+* **Markdown:** headings, lists, quotes, links, tables, inline code and code blocks with a header (language + Copy).
+* **Motion:** live messages slide up 14 px and fade in (history messages just appear). All of it follows the Animations setting.

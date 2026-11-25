@@ -22,6 +22,7 @@ public partial class ChatViewModel : ObservableObject
     private readonly ISettingsStore? _settingsStore;
     private readonly INotificationService? _notifier;
     private readonly IAppActivity? _activity;
+    private readonly IClipboardService? _clipboard;
     private readonly Dictionary<string, string> _conversationModels = new(StringComparer.OrdinalIgnoreCase);
     private bool _restoringModel;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
@@ -37,10 +38,11 @@ public partial class ChatViewModel : ObservableObject
     public ChatViewModel(IChatService chat, IDialogService dialogs,
         IToolCatalogService? tools = null, IShellLauncher? launcher = null,
         IModelCatalogService? models = null, ISettingsStore? settingsStore = null,
-        INotificationService? notifier = null, IAppActivity? activity = null)
+        INotificationService? notifier = null, IAppActivity? activity = null, IClipboardService? clipboard = null)
     {
         _notifier = notifier;
         _activity = activity;
+        _clipboard = clipboard;
         _models = models;
         _settingsStore = settingsStore;
         _chat = chat;
@@ -48,7 +50,11 @@ public partial class ChatViewModel : ObservableObject
         _tools = tools;
         _launcher = launcher;
         Messages.CollectionChanged += OnMessagesChanged;
-        Conversations.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasConversations));
+        Conversations.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasConversations));
+            OnPropertyChanged(nameof(ShowListSkeleton));
+        };
         PendingApprovals.CollectionChanged += OnPendingApprovalsChanged;
     }
 
@@ -63,6 +69,7 @@ public partial class ChatViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendMessageCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendOrStopCommand))]
     private string _draftMessage = string.Empty;
 
     [ObservableProperty] private ConversationSummaryViewModel? _selectedConversation;
@@ -86,7 +93,7 @@ public partial class ChatViewModel : ObservableObject
 
     /// <summary>True while the conversation list or a conversation's history is loading.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowWelcome))]
+    [NotifyPropertyChangedFor(nameof(ShowWelcome), nameof(ShowMessageSkeleton), nameof(ShowListSkeleton))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -97,6 +104,7 @@ public partial class ChatViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DenyCommand))]
     [NotifyCanExecuteChangedFor(nameof(DenyAllCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenSettingsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendOrStopCommand))]
     private bool _isStreaming;
 
     [ObservableProperty] private string? _errorMessage;
@@ -116,6 +124,15 @@ public partial class ChatViewModel : ObservableObject
     public bool HasSelectedModelWarning => SelectedModelWarning.Length > 0;
     public bool HasConversations => Conversations.Count > 0;
     public bool ShowWelcome => Messages.Count == 0 && !IsBusy;
+
+    /// <summary>History is loading and nothing is shown yet: draw grey placeholder rows instead of an empty page.</summary>
+    public bool ShowMessageSkeleton => Messages.Count == 0 && IsBusy;
+
+    /// <summary>The conversation list is loading for the first time: draw placeholder rows in the sidebar.</summary>
+    public bool ShowListSkeleton => Conversations.Count == 0 && IsBusy;
+
+    /// <summary>How long the Copy button shows its check mark. (Settable so tests don't wait.)</summary>
+    public TimeSpan CopyFeedbackDuration { get; set; } = TimeSpan.FromSeconds(1.5);
     public bool HasPendingApprovals => PendingApprovals.Count > 0;
 
     /// <summary>"2 tool actions are waiting for your decision (1 still to decide)".</summary>
@@ -473,8 +490,39 @@ public partial class ChatViewModel : ObservableObject
         conversation.FallbackTitle ??= MakeTitle(text);
 
         DraftMessage = string.Empty;
-        Messages.Add(new ChatMessageViewModel("user", text));
+        Messages.Add(new ChatMessageViewModel("user", text) { AnimateIn = MotionSettings.AnimationsEnabled });
         await RunTurnAsync(new ChatRequestDto { ConversationId = conversation.Id, Message = text, Model = CurrentModelSelection() });
+    }
+
+    private bool CanSendOrStop() => IsStreaming || CanSend();
+
+    /// <summary>The round button next to the message box: Send, and while a reply is streaming, Stop.</summary>
+    [RelayCommand(CanExecute = nameof(CanSendOrStop), AllowConcurrentExecutions = true)]
+    private async Task SendOrStopAsync()
+    {
+        if (IsStreaming)
+        {
+            _sendCts?.Cancel();
+            return;
+        }
+        await SendMessageAsync();
+    }
+
+    /// <summary>Copies a message's text (the hover button on a reply). The button shows a check for a moment.</summary>
+    [RelayCommand]
+    private async Task CopyMessageAsync(ChatMessageViewModel? message)
+    {
+        if (message is null || string.IsNullOrWhiteSpace(message.Text) || _clipboard is null) return;
+        if (!_clipboard.TrySetText(message.Text))
+        {
+            ErrorMessage = "Couldn't copy: the clipboard is in use by another program. Try again.";
+            CanRetry = false;
+            return;
+        }
+
+        message.IsCopied = true;
+        await Task.Delay(CopyFeedbackDuration);
+        message.IsCopied = false;
     }
 
     private bool CanRetryTurn() => CanRetry && !IsStreaming && _lastRequest is not null;
@@ -497,7 +545,7 @@ public partial class ChatViewModel : ObservableObject
         _lastApprovalCards = approvalCards;
 
         var conversationId = request.ConversationId ?? Guid.Empty;
-        var assistant = new ChatMessageViewModel("assistant", string.Empty) { IsStreaming = true };
+        var assistant = new ChatMessageViewModel("assistant", string.Empty) { IsStreaming = true, AnimateIn = MotionSettings.AnimationsEnabled };
         Messages.Add(assistant);
         IsStreaming = true;
 
@@ -709,6 +757,7 @@ public partial class ChatViewModel : ObservableObject
         OnPropertyChanged(nameof(HasPendingApprovals));
         OnPropertyChanged(nameof(PendingApprovalsText));
         SendMessageCommand.NotifyCanExecuteChanged();
+        SendOrStopCommand.NotifyCanExecuteChanged();
         DenyAllCommand.NotifyCanExecuteChanged();
     }
 
@@ -800,6 +849,7 @@ public partial class ChatViewModel : ObservableObject
     private void OnMessagesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         OnPropertyChanged(nameof(ShowWelcome));
+        OnPropertyChanged(nameof(ShowMessageSkeleton));
         if (e.Action == NotifyCollectionChangedAction.Add)
             ScrollToEndRequested?.Invoke(this, EventArgs.Empty);
     }

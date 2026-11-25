@@ -16,6 +16,19 @@ public partial class OrbLogo : UserControl
         nameof(State), typeof(OrbState), typeof(OrbLogo),
         new PropertyMetadata(OrbState.Idle, (d, _) => ((OrbLogo)d).Restart()));
 
+    /// <summary>
+    /// False = hold the pose and don't animate (cheap, for orbs that are only decoration, like a chat avatar).
+    /// </summary>
+    public static readonly DependencyProperty AnimatedProperty = DependencyProperty.Register(
+        nameof(Animated), typeof(bool), typeof(OrbLogo),
+        new PropertyMetadata(true, (d, _) => ((OrbLogo)d).Restart()));
+
+    public bool Animated
+    {
+        get => (bool)GetValue(AnimatedProperty);
+        set => SetValue(AnimatedProperty, value);
+    }
+
     public OrbState State
     {
         get => (OrbState)GetValue(StateProperty);
@@ -39,7 +52,7 @@ public partial class OrbLogo : UserControl
         if (!IsLoaded || !IsVisible) return;
         Stop();
 
-        var animate = MotionSettings.AnimationsEnabled;
+        var animate = Animated && MotionSettings.AnimationsEnabled;
         var scale = MotionSettings.Scale;
 
         switch (State)

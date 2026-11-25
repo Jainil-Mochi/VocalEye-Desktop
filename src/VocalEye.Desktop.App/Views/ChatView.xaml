@@ -18,6 +18,120 @@
             <cv:NullOrEmptyToCollapsedConverter x:Key="NullToCollapsed"/>
             <cv:InverseBooleanConverter x:Key="InvBoolToBool"/>
 
+            <!-- Round Send button that morphs into Stop while a reply streams. -->
+            <Style x:Key="SendButton" TargetType="Button">
+                <Setter Property="OverridesDefaultStyle" Value="True"/>
+                <Setter Property="Width" Value="40"/>
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="AutomationProperties.Name" Value="Send message"/>
+                <Setter Property="ToolTip" Value="Send (Enter)"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform><ScaleTransform x:Name="PressScale" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+                                <Ellipse x:Name="Disc" Fill="{StaticResource AccentBrush}"/>
+                                <Ellipse x:Name="FocusRing" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2" Opacity="0" Margin="-3"/>
+                                <TextBlock x:Name="SendGlyph" FontFamily="{StaticResource FontIcons}" FontSize="16" Foreground="White"
+                                           Text="{StaticResource GlyphSend}" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform><ScaleTransform x:Name="SendScale" ScaleX="1" ScaleY="1"/></TextBlock.RenderTransform>
+                                </TextBlock>
+                                <TextBlock x:Name="StopGlyph" FontFamily="{StaticResource FontIcons}" FontSize="14" Foreground="White" Opacity="0"
+                                           Text="{StaticResource GlyphStop}" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                    <TextBlock.RenderTransform><ScaleTransform x:Name="StopScale" ScaleX="0.4" ScaleY="0.4"/></TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Disc" Property="Opacity" Value="0.88"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard><Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX" To="0.9" Duration="0:0:0.08"/>
+                                            <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY" To="0.9" Duration="0:0:0.08"/>
+                                        </Storyboard></BeginStoryboard>
+                                    </Trigger.EnterActions>
+                                    <Trigger.ExitActions>
+                                        <BeginStoryboard><Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.14"/>
+                                            <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.14"/>
+                                        </Storyboard></BeginStoryboard>
+                                    </Trigger.ExitActions>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.4"/>
+                                </Trigger>
+                                <!-- streaming: the arrow shrinks away and the stop square grows in -->
+                                <DataTrigger Binding="{Binding DataContext.IsStreaming, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard><Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SendGlyph" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="SendScale" Storyboard.TargetProperty="ScaleX" To="0.4" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="SendScale" Storyboard.TargetProperty="ScaleY" To="0.4" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="StopGlyph" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" BeginTime="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="StopScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22" BeginTime="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="StopScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22" BeginTime="0:0:0.06"/>
+                                        </Storyboard></BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard><Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="StopGlyph" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="StopScale" Storyboard.TargetProperty="ScaleX" To="0.4" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="StopScale" Storyboard.TargetProperty="ScaleY" To="0.4" Duration="0:0:0.16"/>
+                                            <DoubleAnimation Storyboard.TargetName="SendGlyph" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" BeginTime="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="SendScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22" BeginTime="0:0:0.06"/>
+                                            <DoubleAnimation Storyboard.TargetName="SendScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22" BeginTime="0:0:0.06"/>
+                                        </Storyboard></BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                        <Setter Property="AutomationProperties.Name" Value="Stop response"/>
+                        <Setter Property="ToolTip" Value="Stop (Esc)"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- A soft accent outline around the message box that pulses while a reply is on its way. -->
+            <Style x:Key="StreamGlow" TargetType="Border">
+                <Setter Property="Opacity" Value="0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                        <DataTrigger.EnterActions>
+                            <BeginStoryboard x:Name="GlowPulse">
+                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.25" To="0.9" Duration="0:0:1.0"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </DataTrigger.EnterActions>
+                        <DataTrigger.ExitActions>
+                            <StopStoryboard BeginStoryboardName="GlowPulse"/>
+                        </DataTrigger.ExitActions>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- The avatar orb only moves while its message is the one being written. -->
+            <Style x:Key="AvatarOrb" TargetType="ctl:OrbLogo">
+                <Setter Property="Animated" Value="False"/>
+                <Setter Property="State" Value="Idle"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsStreaming}" Value="True">
+                        <Setter Property="Animated" Value="True"/>
+                        <Setter Property="State" Value="Working"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
             <!-- Hide text-only parts when the sidebar is collapsed to the icon rail. -->
             <Style x:Key="RailHide" TargetType="FrameworkElement">
                 <Style.Triggers>
@@ -210,6 +324,14 @@
                 </ListBox.ItemTemplate>
             </ListBox>
 
+            <StackPanel Grid.Row="3" Margin="16,6,16,0" IsHitTestVisible="False" Style="{StaticResource RailHide}"
+                        Visibility="{Binding ShowListSkeleton, Converter={StaticResource BoolToVis}}">
+                <ctl:ShimmerBlock Height="34" Radius="8" Margin="0,0,0,8"/>
+                <ctl:ShimmerBlock Height="34" Radius="8" Margin="0,0,34,8"/>
+                <ctl:ShimmerBlock Height="34" Radius="8" Margin="0,0,12,8"/>
+                <ctl:ShimmerBlock Height="34" Radius="8" Margin="0,0,52,8"/>
+            </StackPanel>
+
             <TextBlock Grid.Row="3" Text="No conversations yet.&#10;Start one with New chat." TextAlignment="Center"
                        Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" Margin="20,24"
                        Visibility="{Binding HasConversations, Converter={StaticResource InvBoolToVis}}"/>
@@ -274,25 +396,36 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:ChatMessageViewModel}">
-                                <Grid Margin="0,8">
+                                <Grid x:Name="RowRoot" Margin="0,10" AutomationProperties.Name="{Binding AccessibleName}">
+                                    <Grid.RenderTransform><TranslateTransform x:Name="EnterMove" Y="0"/></Grid.RenderTransform>
                                     <!-- User bubble -->
-                                    <Border HorizontalAlignment="Right" MaxWidth="620" CornerRadius="16,16,4,16" Padding="16,10"
+                                    <Border HorizontalAlignment="Right" MaxWidth="640" CornerRadius="18,18,4,18" Padding="16,10"
                                             Background="{StaticResource AccentBrush}"
                                             Visibility="{Binding IsUser, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="White"/>
                                     </Border>
 
                                     <!-- Assistant -->
-                                    <StackPanel Visibility="{Binding IsAssistant, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="VocalEye" FontSize="12" FontWeight="SemiBold" Margin="2,0,0,4"
-                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <Border CornerRadius="4,16,16,16" Padding="16,12" Background="{DynamicResource SurfaceBrush}"
-                                                BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" HorizontalAlignment="Left">
+                                    <Grid Visibility="{Binding IsAssistant, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="42"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ctl:OrbLogo Width="30" Height="30" VerticalAlignment="Top" HorizontalAlignment="Left" Style="{StaticResource AvatarOrb}"/>
+                                        <StackPanel Grid.Column="1" MaxWidth="780" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,6">
+                                            <TextBlock Text="VocalEye" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding ModelLabel}" FontSize="11" Margin="8,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       Visibility="{Binding ModelLabel, Converter={StaticResource NullToCollapsed}}"/>
+                                        </StackPanel>
+                                        <Border HorizontalAlignment="Left">
                                             <StackPanel>
                                                 <ctl:MarkdownViewer Markdown="{Binding Text}" Foreground="{DynamicResource TextPrimaryBrush}"
                                                                     CodeBackground="{DynamicResource CodeBackgroundBrush}" CodeForeground="{DynamicResource CodeForegroundBrush}"
                                                                     LinkForeground="{DynamicResource LinkBrush}"
-                                                                    FontSize="14" AutomationProperties.Name="Assistant message"
+                                                                    CodeHeaderBackground="{DynamicResource SurfaceHoverBrush}" BlockBorder="{DynamicResource BorderBrushSubtle}"
+                                                                    MutedForeground="{DynamicResource TextSecondaryBrush}" ShowCaret="{Binding ShowCaret}"
+                                                                    FontFamily="{DynamicResource FontUi}" FontSize="14" AutomationProperties.Name="Assistant message"
                                                                     Visibility="{Binding HasText, Converter={StaticResource BoolToVis}}"/>
 
                                                 <!-- Tool results -->
@@ -468,19 +601,61 @@
                                                 <TextBlock Text="{Binding ToolSummary}" FontSize="12" Margin="0,6,0,0"
                                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                                            Visibility="{Binding ToolSummary, Converter={StaticResource NullToCollapsed}}"/>
-                                                <TextBlock Text="Responding…" FontSize="12" Margin="0,6,0,0" FontStyle="Italic"
-                                                           Foreground="{DynamicResource TextSecondaryBrush}"
-                                                           Visibility="{Binding IsStreaming, Converter={StaticResource BoolToVis}}"/>
-                                                <TextBlock Text="{Binding ModelLabel}" FontSize="11" Margin="0,6,0,0"
-                                                           Foreground="{DynamicResource TextSecondaryBrush}"
-                                                           Visibility="{Binding ModelLabel, Converter={StaticResource NullToCollapsed}}"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0"
+                                                            Visibility="{Binding ShowThinking, Converter={StaticResource BoolToVis}}">
+                                                    <ctl:TypingDots VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Thinking" Margin="10,0,0,0" FontSize="13" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}" AutomationProperties.Name="VocalEye is thinking"/>
+                                                </StackPanel>
                                                 <TextBlock Text="Response stopped before it finished." FontSize="12" Margin="0,6,0,0"
                                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                                            Visibility="{Binding IsIncomplete, Converter={StaticResource BoolToVis}}"/>
                                             </StackPanel>
                                         </Border>
-                                    </StackPanel>
+
+                                        <!-- hover actions -->
+                                        <StackPanel x:Name="Actions" Orientation="Horizontal" Margin="-6,4,0,0" Opacity="0"
+                                                    Visibility="{Binding ShowActions, Converter={StaticResource BoolToVis}}">
+                                            <Button Width="30" Height="30" FontSize="13" ToolTip="Copy reply" AutomationProperties.Name="Copy reply"
+                                                    Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                                                        <Setter Property="Content" Value="{StaticResource GlyphCopy}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCopied}" Value="True">
+                                                                <Setter Property="Content" Value="{StaticResource GlyphCheck}"/>
+                                                                <Setter Property="Foreground" Value="#22C55E"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
                                 </Grid>
+                                <DataTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" SourceName="RowRoot" Value="True">
+                                        <Setter TargetName="Actions" Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocusWithin" SourceName="RowRoot" Value="True">
+                                        <Setter TargetName="Actions" Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                    <!-- live messages slide up and fade in; history messages just appear -->
+                                    <DataTrigger Binding="{Binding AnimateIn}" Value="True">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="RowRoot" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.24"/>
+                                                    <DoubleAnimation Storyboard.TargetName="EnterMove" Storyboard.TargetProperty="Y" From="14" To="0" Duration="0:0:0.3">
+                                                        <DoubleAnimation.EasingFunction><QuinticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -498,12 +673,38 @@
                     </StackPanel>
                 </Border>
 
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" MaxWidth="440"
                             Visibility="{Binding ShowWelcome, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Welcome to VocalEye" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center"
-                               Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Ask anything to get started." Margin="0,8,0,0" HorizontalAlignment="Center"
-                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <ctl:OrbLogo Width="104" Height="104" HorizontalAlignment="Center"/>
+                    <TextBlock Text="How can I help?" FontSize="{StaticResource FontSizeDisplay}" FontWeight="SemiBold" Margin="0,14,0,0"
+                               HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Ask anything. VocalEye can also create files, write code and open apps, and you approve every action first."
+                               TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+
+                <!-- while a conversation is loading: grey placeholder rows instead of an empty page -->
+                <StackPanel MaxWidth="780" VerticalAlignment="Top" Margin="28,36,28,0" IsHitTestVisible="False"
+                            Visibility="{Binding ShowMessageSkeleton, Converter={StaticResource BoolToVis}}">
+                    <Grid Margin="0,0,0,28">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ctl:ShimmerBlock Width="30" Height="30" Radius="15" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                            <ctl:ShimmerBlock Width="90" Height="12" HorizontalAlignment="Left" Margin="0,3,0,12"/>
+                            <ctl:ShimmerBlock Height="12" Margin="0,0,40,8"/>
+                            <ctl:ShimmerBlock Height="12" Margin="0,0,120,8"/>
+                            <ctl:ShimmerBlock Height="12" Margin="0,0,220,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <ctl:ShimmerBlock Width="260" Height="40" Radius="18" HorizontalAlignment="Right" Margin="0,0,0,28"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ctl:ShimmerBlock Width="30" Height="30" Radius="15" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                        <StackPanel Grid.Column="1">
+                            <ctl:ShimmerBlock Width="90" Height="12" HorizontalAlignment="Left" Margin="0,3,0,12"/>
+                            <ctl:ShimmerBlock Height="12" Margin="0,0,80,8"/>
+                            <ctl:ShimmerBlock Height="12" Margin="0,0,180,0"/>
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
             </Grid>
 
@@ -518,72 +719,83 @@
                                Text="{Binding PendingApprovalsText}" AutomationProperties.LiveSetting="Polite"/>
                 </DockPanel>
             </Border>
-            <DockPanel Margin="4,8,4,0">
-                <DockPanel.Style>
-                    <Style TargetType="DockPanel">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding AvailableModels.Count}" Value="0">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </DockPanel.Style>
-                <TextBlock DockPanel.Dock="Left" Text="Model" VerticalAlignment="Center" Margin="0,0,10,0"
-                           Foreground="{DynamicResource TextSecondaryBrush}"/>
-                <ComboBox x:Name="ModelPicker" DockPanel.Dock="Left" Style="{StaticResource DarkComboBox}" MinWidth="280" MaxWidth="380"
-                          ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
-                          AutomationProperties.Name="Model for the next message" IsEnabled="{Binding IsStreaming, Converter={StaticResource InvBoolToBool}}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:ModelOptionViewModel}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="  ⚠" Foreground="#F59E0B" ToolTip="{Binding Warning}"
-                                           Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <TextBlock Text="{Binding SelectedModelWarning}" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"
-                           Foreground="{DynamicResource WarningTextBrush}" FontSize="12" Visibility="{Binding HasSelectedModelWarning, Converter={StaticResource BoolToVis}}"/>
-            </DockPanel>
-            <Border Margin="0,8,0,22" Padding="14,10" CornerRadius="16"
-                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+            <Grid Margin="0,10,0,22">
+                <Border x:Name="ComposerBox" Padding="16,12,12,10" CornerRadius="20" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                    <TextBox x:Name="Composer" Grid.Column="0" Text="{Binding DraftMessage, UpdateSourceTrigger=PropertyChanged}"
-                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="24" MaxHeight="160"
-                             VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"
-                             Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource TextPrimaryBrush}" FontSize="14"
-                             VerticalContentAlignment="Center" PreviewKeyDown="Composer_PreviewKeyDown"
-                             AutomationProperties.Name="Message composer"
-                             AutomationProperties.HelpText="Type a message. Enter sends, Shift+Enter adds a new line."/>
+                        <Grid Grid.Row="0">
+                            <TextBox x:Name="Composer" Text="{Binding DraftMessage, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="26" MaxHeight="160"
+                                     VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource TextPrimaryBrush}" FontSize="14"
+                                     VerticalContentAlignment="Center" PreviewKeyDown="Composer_PreviewKeyDown"
+                                     AutomationProperties.Name="Message composer"
+                                     AutomationProperties.HelpText="Type a message. Enter sends, Shift+Enter adds a new line."/>
 
-                    <TextBlock Grid.Column="0" Text="Ask VocalEye…" IsHitTestVisible="False" Margin="2,0,0,0"
-                               VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Text.Length, ElementName=Composer}" Value="0">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                            <TextBlock Text="Ask VocalEye…" IsHitTestVisible="False" Margin="2,0,0,0"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text.Length, ElementName=Composer}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
 
-                    <Button Grid.Column="1" Margin="10,0,0,0" Content="Send" Style="{StaticResource AccentButton}"
-                            Command="{Binding SendMessageCommand}" AutomationProperties.Name="Send message"
-                            Visibility="{Binding IsStreaming, Converter={StaticResource InvBoolToVis}}"/>
-                    <Button Grid.Column="1" Margin="10,0,0,0" Content="■  Stop" Style="{StaticResource AccentButton}"
-                            Command="{Binding StopResponseCommand}" AutomationProperties.Name="Stop response" AutomationProperties.AcceleratorKey="Escape" ToolTip="Stop (Esc)"
-                            Visibility="{Binding IsStreaming, Converter={StaticResource BoolToVis}}"/>
-                </Grid>
-            </Border>
+                        <Grid Grid.Row="1" Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- model chip -->
+                            <ComboBox x:Name="ModelPicker" Grid.Column="0" FontSize="12" Padding="10,5" MinWidth="190" MaxWidth="300"
+                                      ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                                      AutomationProperties.Name="Model for the next message" IsEnabled="{Binding IsStreaming, Converter={StaticResource InvBoolToBool}}">
+                                <ComboBox.Style>
+                                    <Style TargetType="ComboBox" BasedOn="{StaticResource DarkComboBox}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AvailableModels.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ComboBox.Style>
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ModelOptionViewModel}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="  ⚠" Foreground="#F59E0B" ToolTip="{Binding Warning}"
+                                                       Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="1" Text="{Binding SelectedModelWarning}" Margin="12,0,12,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource WarningTextBrush}" FontSize="12"
+                                       Visibility="{Binding HasSelectedModelWarning, Converter={StaticResource BoolToVis}}"/>
+
+                            <Button Grid.Column="2" Style="{StaticResource SendButton}" Command="{Binding SendOrStopCommand}"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- pulsing outline while a reply is on its way -->
+                <Border CornerRadius="20" BorderThickness="1.5" BorderBrush="{StaticResource AccentBrush}" IsHitTestVisible="False"
+                        Style="{StaticResource StreamGlow}"/>
+            </Grid>
             </StackPanel>
         </Grid>
 

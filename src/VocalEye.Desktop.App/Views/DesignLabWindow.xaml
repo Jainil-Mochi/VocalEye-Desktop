@@ -177,6 +177,38 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Chat messages" Style="{StaticResource LabTitle}"/>
+            <Border Style="{StaticResource Card}" Margin="0">
+                <StackPanel>
+                    <Border HorizontalAlignment="Right" MaxWidth="420" CornerRadius="18,18,4,18" Padding="16,10" Background="{StaticResource AccentBrush}">
+                        <TextBlock Text="Make a PDF about AI basics" Foreground="White" TextWrapping="Wrap"/>
+                    </Border>
+                    <Grid Margin="0,22,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ctl:OrbLogo Width="30" Height="30" VerticalAlignment="Top" HorizontalAlignment="Left" State="Idle" Animated="False"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="VocalEye" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <ctl:MarkdownViewer FontFamily="{DynamicResource FontUi}" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                CodeBackground="{DynamicResource CodeBackgroundBrush}" CodeForeground="{DynamicResource CodeForegroundBrush}"
+                                                LinkForeground="{DynamicResource LinkBrush}" CodeHeaderBackground="{DynamicResource SurfaceHoverBrush}"
+                                                BlockBorder="{DynamicResource BorderBrushSubtle}" MutedForeground="{DynamicResource TextSecondaryBrush}"
+                                                Markdown="## Heading two&#10;A paragraph with **bold**, *italic*, `inline code` and a [link](https://example.com).&#10;&#10;- First item&#10;- Second item&#10;&#10;| Tool | Risk |&#10;|---|---|&#10;| file_generator | Makes changes |&#10;| send_email | Sends |&#10;&#10;```csharp&#10;var reply = await chat.SendAsync(&quot;hello&quot;);&#10;Console.WriteLine(reply);&#10;```"
+                                                AutomationProperties.Name="Markdown sample"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,22,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <ctl:OrbLogo Width="30" Height="30" VerticalAlignment="Top" HorizontalAlignment="Left" State="Working"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="VocalEye" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,6" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <ctl:MarkdownViewer FontFamily="{DynamicResource FontUi}" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                ShowCaret="True" Markdown="Streaming a reply, with the cursor still blinking at the end"
+                                                AutomationProperties.Name="Streaming sample"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Badges, tooltips and menus" Style="{StaticResource LabTitle}"/>
             <WrapPanel>
                 <Border Style="{StaticResource Chip}" Margin="0,0,10,10"><TextBlock Text="Llama 3.3 · Groq" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/></Border>

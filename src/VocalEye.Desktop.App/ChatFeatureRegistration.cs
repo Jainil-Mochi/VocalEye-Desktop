@@ -37,6 +37,7 @@ public static class ChatFeatureRegistration
 
         services.AddSingleton<IDialogService, WpfDialogService>();
         services.AddSingleton<IShellLauncher, WpfShellLauncher>();
+        services.AddSingleton<IClipboardService, WpfClipboardService>();
         services.AddSingleton<IFolderPicker, WpfFolderPicker>();
 
         // Phase 4: settings, secrets (DPAPI), email test, folder probe, backend environment + restart.
