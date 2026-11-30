@@ -323,6 +323,7 @@ public partial class ChatViewModel : ObservableObject
             var fallbacks = Conversations.Where(c => c.FallbackTitle is not null)
                                          .ToDictionary(c => c.Id, c => c.FallbackTitle);
             var drafts = Conversations.Where(c => c.IsDraft && list.All(l => l.ConversationId != c.Id)).ToList();
+            var previousIds = Conversations.Select(c => c.Id).ToHashSet();
 
             _suppressSelectionLoad = true;
             try
@@ -333,6 +334,11 @@ public partial class ChatViewModel : ObservableObject
                 {
                     var vm = new ConversationSummaryViewModel(dto);
                     if (fallbacks.TryGetValue(vm.Id, out var fb)) vm.FallbackTitle = fb;
+                    if (previousIds.Count > 0 && !previousIds.Contains(vm.Id)) // appeared since the last refresh (not the first load)
+                    {
+                        vm.AnimateIn = MotionSettings.AnimationsEnabled;
+                        ClearEntranceLater(() => vm.AnimateIn = false);
+                    }
                     Conversations.Add(vm);
                 }
                 SelectedConversation = selectedId is { } id ? Conversations.FirstOrDefault(c => c.Id == id) : null;
@@ -385,6 +391,8 @@ public partial class ChatViewModel : ObservableObject
     private ConversationSummaryViewModel CreateAndSelectDraft()
     {
         var draft = ConversationSummaryViewModel.CreateDraft();
+        draft.AnimateIn = MotionSettings.AnimationsEnabled;
+        ClearEntranceLater(() => draft.AnimateIn = false);
         Conversations.Insert(0, draft);
         _suppressSelectionLoad = true;
         try { SelectedConversation = draft; }
@@ -490,7 +498,9 @@ public partial class ChatViewModel : ObservableObject
         conversation.FallbackTitle ??= MakeTitle(text);
 
         DraftMessage = string.Empty;
-        Messages.Add(new ChatMessageViewModel("user", text) { AnimateIn = MotionSettings.AnimationsEnabled });
+        var userMessage = new ChatMessageViewModel("user", text) { AnimateIn = MotionSettings.AnimationsEnabled };
+        Messages.Add(userMessage);
+        ClearEntranceLater(() => userMessage.AnimateIn = false);
         await RunTurnAsync(new ChatRequestDto { ConversationId = conversation.Id, Message = text, Model = CurrentModelSelection() });
     }
 
@@ -547,6 +557,7 @@ public partial class ChatViewModel : ObservableObject
         var conversationId = request.ConversationId ?? Guid.Empty;
         var assistant = new ChatMessageViewModel("assistant", string.Empty) { IsStreaming = true, AnimateIn = MotionSettings.AnimationsEnabled };
         Messages.Add(assistant);
+        ClearEntranceLater(() => assistant.AnimateIn = false);
         IsStreaming = true;
 
         var cts = new CancellationTokenSource();
@@ -860,6 +871,13 @@ public partial class ChatViewModel : ObservableObject
         if (_ui is null || SynchronizationContext.Current == _ui) action();
         else _ui.Send(_ => action(), null);
     }
+
+    /// <summary>
+    /// Entrance animations replay whenever a row is rebuilt (for example scrolled back into view), so each flag
+    /// switches itself off a moment after the animation has played.
+    /// </summary>
+    private static void ClearEntranceLater(Action clear) =>
+        _ = Task.Delay(900).ContinueWith(_ => clear(), TaskScheduler.Default);
 
     private static string MakeTitle(string text)
     {

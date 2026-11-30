@@ -12,6 +12,7 @@ public partial class ConversationSummaryViewModel : ObservableObject
         Model = dto.Model;
         UpdatedAt = dto.UpdatedAt;
         MessageCount = dto.MessageCount;
+        GroupName = GroupNameFor(UpdatedAt, DateTimeOffset.Now);
     }
 
     private ConversationSummaryViewModel(Guid id)
@@ -19,6 +20,7 @@ public partial class ConversationSummaryViewModel : ObservableObject
         Id = id;
         IsDraft = true;
         UpdatedAt = DateTimeOffset.Now;
+        GroupName = GroupNameFor(UpdatedAt, DateTimeOffset.Now);
     }
 
     /// <summary>A client-side conversation that does not exist on the server until the first send.</summary>
@@ -29,6 +31,18 @@ public partial class ConversationSummaryViewModel : ObservableObject
     public DateTimeOffset UpdatedAt { get; }
     public int MessageCount { get; }
     public bool IsDraft { get; }
+
+    /// <summary>Sidebar section this chat belongs to: Today, Yesterday, Previous 7 days or Older.</summary>
+    public string GroupName { get; }
+
+    /// <summary>True while a newly appeared row should slide in. Cleared shortly after, so re-created rows don't replay it.</summary>
+    public bool AnimateIn { get; set; }
+
+    public static string GroupNameFor(DateTimeOffset updatedAt, DateTimeOffset now)
+    {
+        var days = (now.LocalDateTime.Date - updatedAt.LocalDateTime.Date).Days;
+        return days <= 0 ? "Today" : days == 1 ? "Yesterday" : days <= 7 ? "Previous 7 days" : "Older";
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisplayTitle))]

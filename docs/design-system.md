@@ -36,3 +36,13 @@ The orb shows the phase: working (spinning ring), success (one ripple), error (d
   morphs into Stop; the message box gets a pulsing accent outline; grey shimmer rows while chats or history load.
 * **Markdown:** headings, lists, quotes, links, tables, inline code and code blocks with a header (language + Copy).
 * **Motion:** live messages slide up 14 px and fade in (history messages just appear). All of it follows the Animations setting.
+
+## Scroll and motion (D4)
+* **Eased wheel scrolling** (`Behaviors/SmoothScroll`, `SmoothScrollMath`): one wheel notch moves 96 px with an exponential ease-out
+  (frame-rate independent). Used on the messages, the sidebar list and Settings. Off when animations are off.
+* **Virtualized message list:** only the messages near the viewport are built (pixel scrolling), so a 1,000-message chat stays light.
+* **Follow, don't fight:** new text keeps following the bottom only while you are at the bottom. Scroll up and it stops; a
+  **"New reply"** pill (with a down arrow) appears bottom right, and jumps back with an eased glide.
+* **Header edge:** a hairline and soft shadow fade in under the chat header once messages scroll beneath it.
+* **Sidebar:** chats are grouped Today / Yesterday / Previous 7 days / Older, with a sticky label for the group at the top of a scrolled list.
+  A chat that appears after the first load slides in; entrance flags switch themselves off so rebuilt rows never replay them.

@@ -46,7 +46,7 @@ public partial class ChatMessageViewModel : ObservableObject
     private bool _isStreaming;
 
     /// <summary>True for messages added live (not loaded from history): they slide and fade in.</summary>
-    public bool AnimateIn { get; init; }
+    public bool AnimateIn { get; set; }
 
     /// <summary>True for a moment after the message was copied (the Copy button shows a check).</summary>
     [ObservableProperty] private bool _isCopied;

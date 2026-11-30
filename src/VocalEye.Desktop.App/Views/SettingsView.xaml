@@ -140,7 +140,7 @@
                          Foreground="{StaticResource AccentBrush}"
                          Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,8" beh:SmoothScroll.IsEnabled="True">
                 <Grid MaxWidth="760" Margin="36,28,36,28" HorizontalAlignment="Left">
 
                     <!-- ───── Models ───── -->
