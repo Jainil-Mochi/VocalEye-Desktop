@@ -46,3 +46,15 @@ The orb shows the phase: working (spinning ring), success (one ripple), error (d
 * **Header edge:** a hairline and soft shadow fade in under the chat header once messages scroll beneath it.
 * **Sidebar:** chats are grouped Today / Yesterday / Previous 7 days / Older, with a sticky label for the group at the top of a scrolled list.
   A chat that appears after the first load slides in; entrance flags switch themselves off so rebuilt rows never replay them.
+
+## Approvals, results, dialogs and toasts (D5)
+* **Approval cards:** a tinted icon tile for the tool (amber = changes, red = sends/irreversible, blue = read only), the plain-language
+  headline, fields, collapsible previews, raw arguments, and a main button in the tool's own words ("Create file", "Send email").
+  Once decided the card collapses to a compact pill ("Approved · Send an email" with a check that pops in, or a grey cross for Denied).
+* **Results:** a status tile (check / cross), the tool name, and file rows with a type icon (PDF, Word, text, code, image, sheet,
+  slides, folder, link — each with its own tint) plus Open and Show in folder.
+* **In-app dialogs** (`DialogCenter`, `IRichDialogService`): a dimmed overlay with a card; one at a time, queued; everything
+  behind is disabled; Esc cancels; destructive ones have a red confirm button and start on Cancel.
+* **Toasts** (`ToastCenter`, `IToastService`): up to three short messages bottom right, self-dismissing (errors stay longer), each
+  announced politely to screen readers. Used for things worth a glance that are not failures (a busy clipboard, a file that moved,
+  "Saved. 3 models available."). Real errors still use the red banner.

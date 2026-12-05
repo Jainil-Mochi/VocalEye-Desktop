@@ -22,6 +22,7 @@
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVis"/>
             <cv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
+            <cv:InverseBooleanConverter x:Key="InvBoolToBool"/>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -34,19 +35,28 @@
         <views:TitleBar Grid.Row="0"/>
 
         <Grid Grid.Row="1">
-            <!-- Chat: shown once connected -->
-            <Grid Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}}">
-                <views:ChatView DataContext="{Binding Chat}"/>
+            <!-- Everything the user works in. While an in-app dialog is open it is disabled, so Tab and clicks can't reach it. -->
+            <Grid IsEnabled="{Binding Dialogs.IsOpen, Converter={StaticResource InvBoolToBool}}">
+                <!-- Chat: shown once connected -->
+                <Grid Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}}">
+                    <views:ChatView DataContext="{Binding Chat}"/>
+                </Grid>
+
+                <!-- Opening screen: animated logo and real startup steps. Covers the chat until everything is ready, and returns with
+                     Retry / Settings if the backend fails. -->
+                <views:SplashView/>
+
+                <!-- Settings: shown on top of everything, so it can be opened from the opening screen too -->
+                <Grid Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
+                    <views:SettingsView DataContext="{Binding Settings}"/>
+                </Grid>
             </Grid>
 
-            <!-- Opening screen: animated logo and real startup steps. Covers the chat until everything is ready, and returns with
-                 Retry / Settings if the backend fails. -->
-            <views:SplashView/>
+            <!-- Short messages in the bottom-right corner -->
+            <views:ToastHost/>
 
-            <!-- Settings: shown on top of everything, so it can be opened from the opening screen too -->
-            <Grid Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
-                <views:SettingsView DataContext="{Binding Settings}"/>
-            </Grid>
+            <!-- Confirmation dialogs (replace the Windows message box) -->
+            <views:DialogOverlay/>
         </Grid>
     </Grid>
 </Window>

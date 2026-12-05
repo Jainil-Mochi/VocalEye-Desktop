@@ -21,6 +21,7 @@ public partial class ToolResultViewModel : ObservableObject
 
     public string ToolName { get; }
     public string DisplayName => ToolDisplay.Name(ToolName);
+    public string ToolGlyph => ToolDisplay.Glyph(ToolName);
     public bool Success { get; }
     public string StatusText => Success ? "Done" : "Failed";
     public string Output { get; }

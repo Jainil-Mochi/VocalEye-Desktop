@@ -23,6 +23,7 @@ public partial class ChatViewModel : ObservableObject
     private readonly INotificationService? _notifier;
     private readonly IAppActivity? _activity;
     private readonly IClipboardService? _clipboard;
+    private readonly IToastService? _toasts;
     private readonly Dictionary<string, string> _conversationModels = new(StringComparer.OrdinalIgnoreCase);
     private bool _restoringModel;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
@@ -38,11 +39,13 @@ public partial class ChatViewModel : ObservableObject
     public ChatViewModel(IChatService chat, IDialogService dialogs,
         IToolCatalogService? tools = null, IShellLauncher? launcher = null,
         IModelCatalogService? models = null, ISettingsStore? settingsStore = null,
-        INotificationService? notifier = null, IAppActivity? activity = null, IClipboardService? clipboard = null)
+        INotificationService? notifier = null, IAppActivity? activity = null, IClipboardService? clipboard = null,
+        IToastService? toasts = null)
     {
         _notifier = notifier;
         _activity = activity;
         _clipboard = clipboard;
+        _toasts = toasts;
         _models = models;
         _settingsStore = settingsStore;
         _chat = chat;
@@ -525,8 +528,7 @@ public partial class ChatViewModel : ObservableObject
         if (message is null || string.IsNullOrWhiteSpace(message.Text) || _clipboard is null) return;
         if (!_clipboard.TrySetText(message.Text))
         {
-            ErrorMessage = "Couldn't copy: the clipboard is in use by another program. Try again.";
-            CanRetry = false;
+            Notify("Couldn't copy: the clipboard is in use by another program. Try again.", ToastKind.Warning);
             return;
         }
 
@@ -614,8 +616,7 @@ public partial class ChatViewModel : ObservableObject
             }
             if (cancelled)
             {
-                ErrorMessage = "Stopped. Tools you approved may already have run — check the results before asking again.";
-                CanRetry = false;
+                Notify("Stopped. Tools you approved may already have run — check the results before asking again.", ToastKind.Warning);
             }
         }
 
@@ -684,8 +685,19 @@ public partial class ChatViewModel : ObservableObject
     private ToolResultViewModel CreateToolResult(ToolCallDto call) =>
         new(call, _launcher, ReportArtifactError);
 
-    private void ReportArtifactError(string message)
+    private void ReportArtifactError(string message) => Notify(message, ToastKind.Warning);
+
+    /// <summary>
+    /// Things that are worth a glance but are not failures (a file that moved, a copy that didn't work) appear as a toast.
+    /// Without a toast service they fall back to the error banner, so nothing is lost.
+    /// </summary>
+    private void Notify(string message, ToastKind kind)
     {
+        if (_toasts is not null)
+        {
+            _toasts.Show(message, kind);
+            return;
+        }
         ErrorMessage = message;
         CanRetry = false;
     }
@@ -823,8 +835,10 @@ public partial class ChatViewModel : ObservableObject
         conversation ??= SelectedConversation;
         if (conversation is null) return;
 
-        var confirmed = await _dialogs.ConfirmAsync("Delete conversation",
-            $"Delete \"{conversation.DisplayTitle}\"? This can't be undone.");
+        var message = $"Delete \"{conversation.DisplayTitle}\"? This can't be undone.";
+        var confirmed = _dialogs is IRichDialogService rich
+            ? await rich.ConfirmAsync(new DialogRequest("Delete conversation", message, ConfirmText: "Delete", IsDestructive: true))
+            : await _dialogs.ConfirmAsync("Delete conversation", message);
         if (!confirmed) return;
 
         if (!conversation.IsDraft)

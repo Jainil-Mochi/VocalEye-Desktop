@@ -35,7 +35,12 @@ public static class ChatFeatureRegistration
 
         services.AddTransient<IBackendInfoService>(sp => (IBackendInfoService)sp.GetRequiredService<IChatService>());
 
-        services.AddSingleton<IDialogService, WpfDialogService>();
+        // In-app dialogs and toasts (the window shows them as overlays). WpfDialogService (Windows message box) is no longer used.
+        services.AddSingleton<DialogCenter>();
+        services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogCenter>());
+        services.AddSingleton<IRichDialogService>(sp => sp.GetRequiredService<DialogCenter>());
+        services.AddSingleton<ToastCenter>();
+        services.AddSingleton<IToastService>(sp => sp.GetRequiredService<ToastCenter>());
         services.AddSingleton<IShellLauncher, WpfShellLauncher>();
         services.AddSingleton<IClipboardService, WpfClipboardService>();
         services.AddSingleton<IFolderPicker, WpfFolderPicker>();

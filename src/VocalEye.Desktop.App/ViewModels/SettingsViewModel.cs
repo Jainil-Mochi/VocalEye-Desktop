@@ -30,12 +30,15 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IFolderProbe _folderProbe;
     private readonly IFolderPicker _folderPicker;
     private readonly IBackendInfoService? _backendInfo;
+    private readonly IToastService? _toasts;
 
     public SettingsViewModel(ISettingsStore settings, ISecretStore secrets, IBackendRestarter restarter,
         IModelCatalogService modelCatalog, IToolCatalogService toolCatalog, IChatService chat,
         IEmailTester emailTester, IFolderProbe folderProbe, IFolderPicker folderPicker,
-        IBackendInfoService? backendInfo = null, PreferencesViewModel? preferences = null)
+        IBackendInfoService? backendInfo = null, PreferencesViewModel? preferences = null,
+        IToastService? toasts = null)
     {
+        _toasts = toasts;
         _backendInfo = backendInfo;
         Preferences = preferences;
         _settings = settings;
@@ -331,6 +334,7 @@ public partial class SettingsViewModel : ObservableObject
             StatusMessage = ready
                 ? $"Saved. {AvailableModels.Count} model{(AvailableModels.Count == 1 ? string.Empty : "s")} available."
                 : "Saved, but the backend didn't come back. Check the log, then press Save again.";
+            _toasts?.Show(ready ? StatusMessage : "Saved, but the backend didn't come back.", ready ? ToastKind.Success : ToastKind.Warning);
             SettingsApplied?.Invoke(this, ready);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

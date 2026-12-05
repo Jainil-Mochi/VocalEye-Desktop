@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using VocalEye.Desktop.ApiClient;
+using VocalEye.Desktop.App.Services;
 using VocalEye.Desktop.Core.Interfaces;
 using VocalEye.Desktop.Hosting;
 
@@ -25,6 +26,12 @@ public partial class MainViewModel : ObservableObject
     /// <summary>True while the Settings screen is shown on top of the dashboard or the chat.</summary>
     [ObservableProperty] private bool isSettingsOpen;
 
+    /// <summary>In-app confirmation dialogs (shown as an overlay by the window).</summary>
+    public DialogCenter Dialogs { get; }
+
+    /// <summary>In-app toasts (shown in a corner of the window).</summary>
+    public ToastCenter Toasts { get; }
+
     /// <summary>The animated opening screen's progress (real startup steps, slow hint, failure state).</summary>
     public StartupViewModel Startup { get; } = new();
 
@@ -40,7 +47,9 @@ public partial class MainViewModel : ObservableObject
         ILogger<MainViewModel> logger,
         ChatViewModel chat,
         SettingsViewModel settings,
-        IBackendEnvironmentApplier environment)
+        IBackendEnvironmentApplier environment,
+        DialogCenter dialogs,
+        ToastCenter toasts)
     {
         _connection = connection;
         _manager = manager;
@@ -48,6 +57,8 @@ public partial class MainViewModel : ObservableObject
         _environment = environment;
         Chat = chat;
         Settings = settings;
+        Dialogs = dialogs;
+        Toasts = toasts;
 
         Chat.OpenSettingsRequested += async (_, _) => await ShowSettingsAsync("Models");
         Settings.CloseRequested += (_, _) => IsSettingsOpen = false;

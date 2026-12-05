@@ -1,0 +1,78 @@
+<UserControl x:Class="VocalEye.Desktop.App.Views.ToastHost"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:VocalEye.Desktop.App.Services"
+             HorizontalAlignment="Right" VerticalAlignment="Bottom" Focusable="False">
+    <!-- DataContext is MainViewModel: Toasts.Items holds the visible toasts (at most three; each dismisses itself). -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/VocalEye.Desktop.App;component/Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="ToastTile" TargetType="Border">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="30"/>
+                <Setter Property="CornerRadius" Value="9"/>
+                <Setter Property="Background" Value="#333B82F6"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding KindKey}" Value="Success"><Setter Property="Background" Value="#3322C55E"/></DataTrigger>
+                    <DataTrigger Binding="{Binding KindKey}" Value="Warning"><Setter Property="Background" Value="#44F59E0B"/></DataTrigger>
+                    <DataTrigger Binding="{Binding KindKey}" Value="Error"><Setter Property="Background" Value="#55F43F5E"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ToastGlyph" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource FontIcons}"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Foreground" Value="#60A5FA"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding KindKey}" Value="Success"><Setter Property="Foreground" Value="#22C55E"/></DataTrigger>
+                    <DataTrigger Binding="{Binding KindKey}" Value="Warning"><Setter Property="Foreground" Value="#F59E0B"/></DataTrigger>
+                    <DataTrigger Binding="{Binding KindKey}" Value="Error"><Setter Property="Foreground" Value="#F43F5E"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <ItemsControl ItemsSource="{Binding Toasts.Items}" Margin="0,0,24,24" Focusable="False" AutomationProperties.Name="Notifications">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type svc:ToastViewModel}">
+                <Border x:Name="ToastRoot" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1"
+                        CornerRadius="14" Padding="12,10,8,10" Margin="0,8,0,0" MinWidth="300" MaxWidth="420"
+                        AutomationProperties.Name="{Binding AccessibleName}">
+                    <Border.RenderTransform><TranslateTransform x:Name="ToastMove" X="0"/></Border.RenderTransform>
+                    <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.32" Color="Black"/></Border.Effect>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource ToastTile}">
+                            <TextBlock Style="{StaticResource ToastGlyph}" Text="{Binding Glyph}"/>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" Margin="12,0,8,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.LiveSetting="Polite"/>
+                        <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="11" Content="&#xE711;"
+                                Command="{Binding DismissCommand}" VerticalAlignment="Top" ToolTip="Dismiss" AutomationProperties.Name="Dismiss notification"/>
+                    </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded" SourceName="ToastRoot">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="ToastRoot" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2"/>
+                                <DoubleAnimation Storyboard.TargetName="ToastMove" Storyboard.TargetProperty="X" From="36" To="0" Duration="0:0:0.3">
+                                    <DoubleAnimation.EasingFunction><QuinticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

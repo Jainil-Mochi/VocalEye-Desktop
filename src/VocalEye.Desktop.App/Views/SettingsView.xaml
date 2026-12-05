@@ -461,9 +461,15 @@
                             <StackPanel>
                                 <TextBlock Text="Design lab" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,4,0,10"
-                                           Text="A page showing every colour, control and loader. Handy for checking both themes."/>
-                                <Button Content="Open the design lab" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
-                                        Command="{Binding Preferences.OpenDesignLabCommand}" AutomationProperties.Name="Open the design lab"/>
+                                           Text="A page showing every colour, control and loader, plus buttons to preview toasts and the confirmation dialog."/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Open the design lab" Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding Preferences.OpenDesignLabCommand}" AutomationProperties.Name="Open the design lab"/>
+                                    <Button Content="Preview toasts" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
+                                            Command="{Binding Preferences.PreviewToastsCommand}" AutomationProperties.Name="Preview toast notifications"/>
+                                    <Button Content="Preview dialog" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
+                                            Command="{Binding Preferences.PreviewDialogCommand}" AutomationProperties.Name="Preview a confirmation dialog"/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 

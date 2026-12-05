@@ -21,6 +21,10 @@ public partial class ApprovalCardViewModel : ObservableObject
     public string ToolName { get; }
     public Guid ConversationId { get; }
     public string DisplayName => ToolDisplay.Name(ToolName);
+    public string ToolGlyph => ToolDisplay.Glyph(ToolName);
+    public string ApproveLabel => ToolDisplay.ApproveLabel(ToolName);
+    public string ApproveAccessibleName => $"{ApproveLabel}: {DisplayName}";
+    public string DenyAccessibleName => $"Deny: {DisplayName}";
     public ToolRisk Risk { get; }
     public string RiskKey => Risk.ToString();
     public string RiskLabel => Risk.Label();
@@ -32,6 +36,7 @@ public partial class ApprovalCardViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText))]
     [NotifyPropertyChangedFor(nameof(IsDecided))]
+    [NotifyPropertyChangedFor(nameof(DecisionKey))]
     private ApprovalDecision _decision;
 
     /// <summary>True once the decision was sent to the backend (or the turn was stopped).</summary>
@@ -41,6 +46,9 @@ public partial class ApprovalCardViewModel : ObservableObject
     private bool _isResolved;
 
     public bool IsPending => !IsResolved;
+
+    /// <summary>"Approved", "Denied" or "Undecided": used by the card to pick the check or cross.</summary>
+    public string DecisionKey => Decision.ToString();
     public bool IsDecided => Decision != ApprovalDecision.Undecided;
 
     public string StatusText => (IsResolved, Decision) switch

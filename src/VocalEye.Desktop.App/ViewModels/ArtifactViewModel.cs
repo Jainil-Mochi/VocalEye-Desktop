@@ -15,12 +15,21 @@ public partial class ArtifactViewModel
     {
         Kind = dto.Kind.ToLowerInvariant();
         Path = dto.ResolvedValue;
+        var type = FileTypeInfo.For(Kind, Path);
+        Category = type.Category;
+        FileGlyph = type.Glyph;
+        TypeLabel = type.Label;
         _launcher = launcher;
         _reportError = reportError;
     }
 
     public string Kind { get; }
     public string Path { get; }
+    /// <summary>What kind of thing this is (drives the icon tile colour).</summary>
+    public FileCategory Category { get; }
+    public string CategoryKey => Category.ToString();
+    public string FileGlyph { get; }
+    public string TypeLabel { get; }
     public bool IsUrl => Kind == ArtifactExtractor.KindUrl;
     public bool CanReveal => !IsUrl;
     public string OpenLabel => Kind switch

@@ -196,6 +196,45 @@
                 </Setter>
             </Style>
 
+            <!-- Icon tiles: a rounded square whose tint tells the kind at a glance. -->
+            <Style x:Key="RiskTile" TargetType="Border">
+                <Setter Property="Width" Value="40"/>
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="CornerRadius" Value="11"/>
+                <Setter Property="Background" Value="#44F59E0B"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RiskKey}" Value="Destructive"><Setter Property="Background" Value="#55F43F5E"/></DataTrigger>
+                    <DataTrigger Binding="{Binding RiskKey}" Value="ReadOnly"><Setter Property="Background" Value="#333B82F6"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ArtifactTile" TargetType="Border">
+                <Setter Property="Width" Value="36"/>
+                <Setter Property="Height" Value="36"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Background" Value="#44A1A1AA"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Pdf"><Setter Property="Background" Value="#55F43F5E"/></DataTrigger>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Word"><Setter Property="Background" Value="#553B82F6"/></DataTrigger>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Code"><Setter Property="Background" Value="#557C3AED"/></DataTrigger>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Image"><Setter Property="Background" Value="#5522C55E"/></DataTrigger>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Sheet"><Setter Property="Background" Value="#5522C55E"/></DataTrigger>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Slides"><Setter Property="Background" Value="#55F59E0B"/></DataTrigger>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Folder"><Setter Property="Background" Value="#55F59E0B"/></DataTrigger>
+                    <DataTrigger Binding="{Binding CategoryKey}" Value="Link"><Setter Property="Background" Value="#5522D3EE"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ResultStatusTile" TargetType="Border">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="30"/>
+                <Setter Property="CornerRadius" Value="9"/>
+                <Setter Property="Background" Value="#3322C55E"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Success}" Value="False"><Setter Property="Background" Value="#44F43F5E"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+
             <!-- Hide text-only parts when the sidebar is collapsed to the icon rail. -->
             <Style x:Key="RailHide" TargetType="FrameworkElement">
                 <Style.Triggers>
@@ -541,30 +580,42 @@
                                                               AutomationProperties.Name="Tool results">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate DataType="{x:Type vm:ToolResultViewModel}">
-                                                            <Border Background="{DynamicResource SidebarBrush}" CornerRadius="10" Padding="12,10" Margin="0,4"
-                                                                    BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
+                                                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                                                    BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,4" MinWidth="380" MaxWidth="640"
+                                                                    HorizontalAlignment="Left">
                                                                 <StackPanel>
-                                                                    <StackPanel Orientation="Horizontal">
-                                                                        <TextBlock FontWeight="Bold" Margin="0,0,8,0">
-                                                                            <TextBlock.Style>
-                                                                                <Style TargetType="TextBlock">
-                                                                                    <Setter Property="Text" Value="✓"/>
-                                                                                    <Setter Property="Foreground" Value="#22C55E"/>
-                                                                                    <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding Success}" Value="False">
-                                                                                            <Setter Property="Text" Value="✕"/>
-                                                                                            <Setter Property="Foreground" Value="#F43F5E"/>
-                                                                                        </DataTrigger>
-                                                                                    </Style.Triggers>
-                                                                                </Style>
-                                                                            </TextBlock.Style>
-                                                                        </TextBlock>
-                                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                                        <TextBlock Text="{Binding StatusText}" Margin="8,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                                    </StackPanel>
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <Border Style="{StaticResource ResultStatusTile}">
+                                                                            <TextBlock FontFamily="{StaticResource FontIcons}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                                <TextBlock.Style>
+                                                                                    <Style TargetType="TextBlock">
+                                                                                        <Setter Property="Text" Value="{StaticResource GlyphCheck}"/>
+                                                                                        <Setter Property="Foreground" Value="#22C55E"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding Success}" Value="False">
+                                                                                                <Setter Property="Text" Value="{StaticResource GlyphCancel}"/>
+                                                                                                <Setter Property="Foreground" Value="#F43F5E"/>
+                                                                                            </DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </TextBlock.Style>
+                                                                            </TextBlock>
+                                                                        </Border>
+                                                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                            <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                        </StackPanel>
+                                                                        <TextBlock Grid.Column="2" FontFamily="{StaticResource FontIcons}" FontSize="16" VerticalAlignment="Center"
+                                                                                   Text="{Binding ToolGlyph}" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                    </Grid>
 
-                                                                    <!-- A failed tool shows its reason right away -->
-                                                                    <TextBlock Text="{Binding Output}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource DangerTextBrush}">
+                                                                    <!-- a failed tool shows its reason right away -->
+                                                                    <TextBlock Text="{Binding Output}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource DangerTextBrush}">
                                                                         <TextBlock.Style>
                                                                             <Style TargetType="TextBlock">
                                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -577,131 +628,190 @@
                                                                         </TextBlock.Style>
                                                                     </TextBlock>
 
+                                                                    <!-- files, folders and links this tool made -->
+                                                                    <ItemsControl ItemsSource="{Binding Artifacts}" Margin="0,8,0,0">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate DataType="{x:Type vm:ArtifactViewModel}">
+                                                                                <Border Background="{DynamicResource WorkspaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                                                                        BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,3">
+                                                                                    <DockPanel>
+                                                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                            <Button Content="{Binding OpenLabel}" Command="{Binding OpenCommand}" Style="{StaticResource PrimaryButton}"
+                                                                                                    Padding="12,5" FontSize="12" AutomationProperties.Name="Open result"/>
+                                                                                            <Button Content="Show in folder" Command="{Binding RevealCommand}" Style="{StaticResource SecondaryButton}"
+                                                                                                    Padding="12,5" FontSize="12" Margin="6,0,0,0"
+                                                                                                    Visibility="{Binding CanReveal, Converter={StaticResource BoolToVis}}"
+                                                                                                    AutomationProperties.Name="Show result in folder"/>
+                                                                                        </StackPanel>
+                                                                                        <Border Style="{StaticResource ArtifactTile}" DockPanel.Dock="Left">
+                                                                                            <TextBlock FontFamily="{StaticResource FontIcons}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                                       Text="{Binding FileGlyph}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                                        </Border>
+                                                                                        <StackPanel Margin="10,0,10,0" VerticalAlignment="Center">
+                                                                                            <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis"
+                                                                                                       Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"/>
+                                                                                            <TextBlock Text="{Binding TypeLabel}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                                        </StackPanel>
+                                                                                    </DockPanel>
+                                                                                </Border>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+
                                                                     <Expander Header="Details" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                                                                               Visibility="{Binding HasOutput, Converter={StaticResource BoolToVis}}">
                                                                         <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                                                                  MaxHeight="200" VerticalScrollBarVisibility="Auto" BorderThickness="0"
                                                                                  Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}"
-                                                                                 FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,4,0,0"
+                                                                                 FontFamily="{StaticResource FontMono}" FontSize="12" Margin="0,4,0,0"
                                                                                  AutomationProperties.Name="Tool output"/>
                                                                     </Expander>
-
-                                                                    <ItemsControl ItemsSource="{Binding Artifacts}" Margin="0,6,0,0">
-                                                                        <ItemsControl.ItemTemplate>
-                                                                            <DataTemplate DataType="{x:Type vm:ArtifactViewModel}">
-                                                                                <DockPanel Margin="0,3">
-                                                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                                                        <Button Content="{Binding OpenLabel}" Command="{Binding OpenCommand}"
-                                                                                                Style="{StaticResource AccentButton}" Padding="10,4" Margin="6,0,0,0"
-                                                                                                AutomationProperties.Name="Open result"/>
-                                                                                        <Button Content="Show in folder" Command="{Binding RevealCommand}"
-                                                                                                Style="{StaticResource GhostButton}" Padding="10,4" Margin="6,0,0,0"
-                                                                                                Visibility="{Binding CanReveal, Converter={StaticResource BoolToVis}}"
-                                                                                                AutomationProperties.Name="Show result in folder"/>
-                                                                                    </StackPanel>
-                                                                                    <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding Path}" VerticalAlignment="Center"
-                                                                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                                                </DockPanel>
-                                                                            </DataTemplate>
-                                                                        </ItemsControl.ItemTemplate>
-                                                                    </ItemsControl>
                                                                 </StackPanel>
                                                             </Border>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
 
-                                                <!-- Approval cards -->
+                                                <!-- Approval cards: full while waiting, a compact "Approved / Denied" pill afterwards -->
                                                 <ItemsControl ItemsSource="{Binding Approvals}" Margin="0,6,0,0"
                                                               AutomationProperties.Name="Tool approvals">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate DataType="{x:Type vm:ApprovalCardViewModel}">
-                                                            <Border Background="{DynamicResource ApprovalCardBrush}" CornerRadius="12" Padding="14" Margin="0,6" MinWidth="420"
-                                                                    BorderBrush="#7C3AED" BorderThickness="1">
-                                                                <StackPanel>
-                                                                    <DockPanel>
-                                                                        <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
-                                                                            <Border.Style>
-                                                                                <Style TargetType="Border">
-                                                                                    <Setter Property="Background" Value="#33F59E0B"/>
-                                                                                    <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding RiskKey}" Value="Destructive">
-                                                                                            <Setter Property="Background" Value="#55F43F5E"/>
-                                                                                        </DataTrigger>
-                                                                                        <DataTrigger Binding="{Binding RiskKey}" Value="ReadOnly">
-                                                                                            <Setter Property="Background" Value="#333B82F6"/>
-                                                                                        </DataTrigger>
-                                                                                    </Style.Triggers>
-                                                                                </Style>
-                                                                            </Border.Style>
-                                                                            <TextBlock Text="{Binding RiskLabel}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                                        </Border>
-                                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="15"
-                                                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                                    </DockPanel>
+                                                            <Border x:Name="CardRoot" Background="{DynamicResource ApprovalCardBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                                                    BorderThickness="1" CornerRadius="14" Padding="14" Margin="0,6" MinWidth="440" MaxWidth="640" HorizontalAlignment="Left">
+                                                                <Grid>
+                                                                    <!-- waiting for the user -->
+                                                                    <StackPanel x:Name="FullPanel" Visibility="{Binding IsPending, Converter={StaticResource BoolToVis}}">
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="*"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Border Style="{StaticResource RiskTile}">
+                                                                                <TextBlock FontFamily="{StaticResource FontIcons}" FontSize="18" Text="{Binding ToolGlyph}"
+                                                                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                            </Border>
+                                                                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                                <TextBlock Text="Needs your approval" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                            </StackPanel>
+                                                                            <Border Grid.Column="2" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                                                                                <Border.Style>
+                                                                                    <Style TargetType="Border">
+                                                                                        <Setter Property="Background" Value="#33F59E0B"/>
+                                                                                        <Style.Triggers>
+                                                                                            <DataTrigger Binding="{Binding RiskKey}" Value="Destructive"><Setter Property="Background" Value="#55F43F5E"/></DataTrigger>
+                                                                                            <DataTrigger Binding="{Binding RiskKey}" Value="ReadOnly"><Setter Property="Background" Value="#333B82F6"/></DataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </Border.Style>
+                                                                                <TextBlock Text="{Binding RiskLabel}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                            </Border>
+                                                                        </Grid>
 
-                                                                    <TextBlock Text="{Binding Summary.Headline}" TextWrapping="Wrap" Margin="0,8,0,8"
-                                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                        <TextBlock Text="{Binding Summary.Headline}" TextWrapping="Wrap" Margin="0,12,0,8" Foreground="{DynamicResource TextPrimaryBrush}"/>
 
-                                                                    <ItemsControl ItemsSource="{Binding Summary.Fields}">
-                                                                        <ItemsControl.ItemTemplate>
-                                                                            <DataTemplate>
-                                                                                <Grid Margin="0,2">
-                                                                                    <Grid.ColumnDefinitions>
-                                                                                        <ColumnDefinition Width="90"/>
-                                                                                        <ColumnDefinition Width="*"/>
-                                                                                    </Grid.ColumnDefinitions>
-                                                                                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"
-                                                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                                                </Grid>
-                                                                            </DataTemplate>
-                                                                        </ItemsControl.ItemTemplate>
-                                                                    </ItemsControl>
+                                                                        <ItemsControl ItemsSource="{Binding Summary.Fields}">
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <Grid Margin="0,2">
+                                                                                        <Grid.ColumnDefinitions>
+                                                                                            <ColumnDefinition Width="90"/>
+                                                                                            <ColumnDefinition Width="*"/>
+                                                                                        </Grid.ColumnDefinitions>
+                                                                                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                                    </Grid>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
 
-                                                                    <ItemsControl ItemsSource="{Binding Summary.Previews}" Margin="0,6,0,0">
-                                                                        <ItemsControl.ItemTemplate>
-                                                                            <DataTemplate>
-                                                                                <Expander Header="{Binding Label}" IsExpanded="{Binding ExpandedByDefault, Mode=OneWay}"
-                                                                                          Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2">
-                                                                                    <StackPanel>
-                                                                                        <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
-                                                                                                 MaxHeight="240" VerticalScrollBarVisibility="Auto"
-                                                                                                 Background="{DynamicResource SidebarBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                                                                                 BorderBrush="{DynamicResource BorderBrushSubtle}" Padding="8" Margin="0,4,0,0"
-                                                                                                 FontFamily="Cascadia Mono, Consolas" FontSize="12"
-                                                                                                 AutomationProperties.Name="Preview of what will be created or sent"/>
-                                                                                        <TextBlock Text="{Binding Caption}" FontSize="11" Margin="0,2,0,0"
-                                                                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                                                    </StackPanel>
-                                                                                </Expander>
-                                                                            </DataTemplate>
-                                                                        </ItemsControl.ItemTemplate>
-                                                                    </ItemsControl>
+                                                                        <ItemsControl ItemsSource="{Binding Summary.Previews}" Margin="0,6,0,0">
+                                                                            <ItemsControl.ItemTemplate>
+                                                                                <DataTemplate>
+                                                                                    <Expander Header="{Binding Label}" IsExpanded="{Binding ExpandedByDefault, Mode=OneWay}"
+                                                                                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2">
+                                                                                        <StackPanel>
+                                                                                            <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                                                                                     MaxHeight="240" VerticalScrollBarVisibility="Auto"
+                                                                                                     Background="{DynamicResource SidebarBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                                     BorderBrush="{DynamicResource BorderBrushSubtle}" Padding="10" Margin="0,4,0,0"
+                                                                                                     FontFamily="{StaticResource FontMono}" FontSize="12"
+                                                                                                     AutomationProperties.Name="Preview of what will be created or sent"/>
+                                                                                            <TextBlock Text="{Binding Caption}" FontSize="11" Margin="0,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                                        </StackPanel>
+                                                                                    </Expander>
+                                                                                </DataTemplate>
+                                                                            </ItemsControl.ItemTemplate>
+                                                                        </ItemsControl>
 
-                                                                    <CheckBox Content="Show raw arguments" IsChecked="{Binding ShowRawArguments}" Margin="0,8,0,0"
-                                                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                                    <TextBox Text="{Binding RawArguments, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
-                                                                             MaxHeight="200" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0" Padding="8"
-                                                                             Background="{DynamicResource SidebarBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                                                             BorderBrush="{DynamicResource BorderBrushSubtle}"
-                                                                             FontFamily="Cascadia Mono, Consolas" FontSize="12"
-                                                                             Visibility="{Binding ShowRawArguments, Converter={StaticResource BoolToVis}}"
-                                                                             AutomationProperties.Name="Raw tool arguments"/>
+                                                                        <CheckBox Content="Show raw arguments" IsChecked="{Binding ShowRawArguments}" Margin="0,8,0,0"
+                                                                                  Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                        <TextBox Text="{Binding RawArguments, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                                                                 MaxHeight="200" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0" Padding="10"
+                                                                                 Background="{DynamicResource SidebarBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                 BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                                                                 FontFamily="{StaticResource FontMono}" FontSize="12"
+                                                                                 Visibility="{Binding ShowRawArguments, Converter={StaticResource BoolToVis}}"
+                                                                                 AutomationProperties.Name="Raw tool arguments"/>
 
-                                                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0"
-                                                                                Visibility="{Binding IsPending, Converter={StaticResource BoolToVis}}">
-                                                                        <Button Content="Approve" Style="{StaticResource AccentButton}" Padding="18,7"
-                                                                                Command="{Binding DataContext.ApproveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                                CommandParameter="{Binding}" AutomationProperties.Name="Approve this action"/>
-                                                                        <Button Content="Deny" Style="{StaticResource GhostButton}" Padding="18,7" Margin="8,0,0,0"
-                                                                                Command="{Binding DataContext.DenyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                                CommandParameter="{Binding}" AutomationProperties.Name="Deny this action"/>
+                                                                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                                                            <Button Content="{Binding ApproveLabel}" Style="{StaticResource PrimaryButton}" Padding="18,8"
+                                                                                    Command="{Binding DataContext.ApproveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding ApproveAccessibleName}"/>
+                                                                            <Button Content="Deny" Style="{StaticResource SecondaryButton}" Padding="18,8" Margin="8,0,0,0"
+                                                                                    Command="{Binding DataContext.DenyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding DenyAccessibleName}"/>
+                                                                        </StackPanel>
+                                                                        <TextBlock Text="{Binding StatusText}" FontSize="12" Margin="0,8,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                                     </StackPanel>
-                                                                    <TextBlock Text="{Binding StatusText}" FontSize="12" Margin="0,8,0,0"
-                                                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                                </StackPanel>
+
+                                                                    <!-- decided: a compact pill -->
+                                                                    <StackPanel x:Name="CompactPanel" Orientation="Horizontal" Visibility="{Binding IsResolved, Converter={StaticResource BoolToVis}}">
+                                                                        <Border x:Name="CompactTile" Width="26" Height="26" CornerRadius="8" Background="#3322C55E">
+                                                                            <TextBlock x:Name="CompactGlyph" FontFamily="{StaticResource FontIcons}" FontSize="13" Text="{StaticResource GlyphCheck}"
+                                                                                       Foreground="#22C55E" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                                                                <TextBlock.RenderTransform><ScaleTransform x:Name="CompactScale" ScaleX="1" ScaleY="1"/></TextBlock.RenderTransform>
+                                                                            </TextBlock>
+                                                                        </Border>
+                                                                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}">
+                                                                            <Run Text="{Binding StatusText, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=" · "/><Run Text="{Binding DisplayName, Mode=OneWay}"/>
+                                                                        </TextBlock>
+                                                                    </StackPanel>
+                                                                </Grid>
                                                             </Border>
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsResolved}" Value="True">
+                                                                    <Setter TargetName="CardRoot" Property="Padding" Value="12,8"/>
+                                                                    <DataTrigger.EnterActions>
+                                                                        <BeginStoryboard>
+                                                                            <Storyboard>
+                                                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CompactScale" Storyboard.TargetProperty="ScaleX">
+                                                                                    <LinearDoubleKeyFrame Value="0.3" KeyTime="0:0:0"/>
+                                                                                    <EasingDoubleKeyFrame Value="1.25" KeyTime="0:0:0.18"><EasingDoubleKeyFrame.EasingFunction><QuinticEase EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                                    <EasingDoubleKeyFrame Value="1" KeyTime="0:0:0.34"><EasingDoubleKeyFrame.EasingFunction><QuinticEase EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                                </DoubleAnimationUsingKeyFrames>
+                                                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CompactScale" Storyboard.TargetProperty="ScaleY">
+                                                                                    <LinearDoubleKeyFrame Value="0.3" KeyTime="0:0:0"/>
+                                                                                    <EasingDoubleKeyFrame Value="1.25" KeyTime="0:0:0.18"><EasingDoubleKeyFrame.EasingFunction><QuinticEase EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                                    <EasingDoubleKeyFrame Value="1" KeyTime="0:0:0.34"><EasingDoubleKeyFrame.EasingFunction><QuinticEase EasingMode="EaseOut"/></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                                                </DoubleAnimationUsingKeyFrames>
+                                                                            </Storyboard>
+                                                                        </BeginStoryboard>
+                                                                    </DataTrigger.EnterActions>
+                                                                </DataTrigger>
+                                                                <!-- denied: a grey cross instead of the green check -->
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding IsResolved}" Value="True"/>
+                                                                        <Condition Binding="{Binding DecisionKey}" Value="Denied"/>
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter TargetName="CompactGlyph" Property="Text" Value="{StaticResource GlyphCancel}"/>
+                                                                    <Setter TargetName="CompactGlyph" Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                                    <Setter TargetName="CompactTile" Property="Background" Value="#33A1A1AA"/>
+                                                                </MultiDataTrigger>
+                                                            </DataTemplate.Triggers>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
